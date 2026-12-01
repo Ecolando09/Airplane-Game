@@ -2,20 +2,20 @@
   "name": "San Francisco, CA",
   "bbox": [
     -122.525,
-    37.7,
-    -122.355,
+    37.595,
+    -122.34,
     37.86
   ],
-  "airport": "Crissy Field",
+  "airport": "San Francisco International",
   "runway": {
-    "lat": 37.80406,
-    "lon": -122.46328,
-    "heading": 92.5,
-    "length": 800,
-    "width": 30,
+    "lat": 37.61719,
+    "lon": -122.37679,
+    "heading": 27.9,
+    "length": 2331,
+    "width": 60,
     "names": [
-      "9",
-      "27"
+      "1L",
+      "19R"
     ]
   },
   "helipad": {
@@ -164,5 +164,6 @@
     "sentinel-s2-l2a-cogs/10/S/EG/2026/9/S2A_10SEG_20260912_0_L2A",
     "sentinel-s2-l2a-cogs/10/S/EG/2026/7/S2A_10SEG_20260714_0_L2A",
     "sentinel-s2-l2a-cogs/10/S/EG/2025/9/S2B_10SEG_20250923_0_L2A"
-  ]
+  ],
+  "maxBuildings": 236000
 }

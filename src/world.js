@@ -106,6 +106,29 @@ export class World {
     const px = g.getImageData(0, 0, S, S).data;
     this.waterMask = new Uint8Array(S * S);
     for (let i = 0; i < S * S; i++) this.waterMask[i] = px[i * 4] > 100 ? 1 : 0;
+    // The runway is always dry land (a creek in a culvert under it, a sea wall beside it).
+    const rw = this.runway;
+    this._dry(rw.x, rw.z, rw.length / 2 + 140, (x, z) => {
+      const ox = x - rw.x;
+      const oz = z - rw.z;
+      return Math.abs(ox * rw.fx + oz * rw.fz) < rw.length / 2 + 120 && Math.abs(-ox * rw.fz + oz * rw.fx) < rw.width / 2 + 40;
+    });
+  }
+
+  /** Mark the water mask dry within r of (cx, cz) wherever inside(x, z) says so. */
+  _dry(cx, cz, r, inside) {
+    const S = this.waterRes;
+    const i0 = Math.max(0, Math.floor(((cx - r + this.halfX) / this.sizeX) * S));
+    const i1 = Math.min(S - 1, Math.ceil(((cx + r + this.halfX) / this.sizeX) * S));
+    const j0 = Math.max(0, Math.floor(((cz - r + this.halfZ) / this.sizeZ) * S));
+    const j1 = Math.min(S - 1, Math.ceil(((cz + r + this.halfZ) / this.sizeZ) * S));
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const x = ((i + 0.5) / S) * this.sizeX - this.halfX;
+        const z = ((j + 0.5) / S) * this.sizeZ - this.halfZ;
+        if (inside(x, z)) this.waterMask[j * S + i] = 0;
+      }
+    }
   }
 
   isWater(x, z) {

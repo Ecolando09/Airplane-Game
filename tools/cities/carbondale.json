@@ -1,22 +1,22 @@
 {
-  "name": "Carbondale–Marble, CO",
+  "name": "Carbondale\u2013Marble, CO",
   "bbox": [
     -107.31,
     39.045,
-    -107.09,
+    -106.83,
     39.425
   ],
   "elevGrid": 513,
-  "airport": "Glen-Aspen Airport",
+  "airport": "Aspen/Pitkin County Airport",
   "runway": {
-    "lat": 39.38995,
-    "lon": -107.16305,
-    "heading": 234.9,
-    "length": 1057,
-    "width": 25,
+    "lat": 39.2219,
+    "lon": -106.86825,
+    "heading": 339.5,
+    "length": 2440,
+    "width": 30,
     "names": [
-      "23",
-      "5"
+      "33",
+      "15"
     ]
   },
   "helipad": {
@@ -131,7 +131,12 @@
     "sentinel-s2-l2a-cogs/13/S/BD/2025/8/S2C_13SBD_20250811_0_L2A",
     "sentinel-s2-l2a-cogs/13/S/CD/2025/8/S2C_13SCD_20250811_0_L2A",
     "sentinel-s2-l2a-cogs/13/S/BD/2026/7/S2B_13SBD_20260702_0_L2A",
-    "sentinel-s2-l2a-cogs/13/S/CD/2026/7/S2B_13SCD_20260702_0_L2A"
+    "sentinel-s2-l2a-cogs/13/S/CD/2026/7/S2B_13SCD_20260702_0_L2A",
+    "sentinel-s2-l2a-cogs/13/S/CD/2026/8/S2C_13SCD_20260803_0_L2A",
+    "sentinel-s2-l2a-cogs/13/S/CD/2026/8/S2B_13SCD_20260808_0_L2A",
+    "sentinel-s2-l2a-cogs/13/S/CD/2026/8/S2B_13SCD_20260811_0_L2A",
+    "sentinel-s2-l2a-cogs/13/S/CD/2026/8/S2C_13SCD_20260813_0_L2A",
+    "sentinel-s2-l2a-cogs/13/S/CD/2026/8/S2B_13SCD_20260818_0_L2A"
   ],
   "treeDensity": 140,
   "fog": [

@@ -1986,6 +1986,17 @@ function startGame() {
   }
   beerRun?.stop();
   if (mode === 'rings') {
+    // A big airport far out of town (DIA, SFO, Changi...): the course would be two rings
+    // in a field, so the race starts in the air over downtown instead.
+    const sq = world.landmarks[0];
+    if (flight.onGround && !isHeli && sq && Math.hypot(world.runway.x - sq.x, world.runway.z - sq.z) > 10000) {
+      if (plane.batmobile) setBatForm(false);
+      flight.resetAirborne();
+      tilt = 0;
+      input.syncThrottle(flight.throttle);
+      wasOnGround.v = false;
+      camInit = false;
+    }
     game = new RingRace(scene, world, $('labels'), { ...hooks, onEnd: (r) => endGame('rings', r.score, {
       title: r.stars ? `${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}` : 'Not finished', stars: r.stars,
       chips: [`⏱ ${fmtClock(r.time)} (par ${fmtClock(r.par)})`, `⭕ ${r.rings}/${r.total} rings`], note: fmtClock(r.time),

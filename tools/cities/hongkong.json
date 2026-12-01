@@ -6,16 +6,16 @@
     114.24,
     22.58
   ],
-  "airport": "Kai Tak (historic)",
+  "airport": "Hong Kong International",
   "runway": {
-    "lat": 22.31383,
-    "lon": 114.20421,
-    "heading": 134.5,
-    "length": 1650,
-    "width": 40,
+    "lat": 22.30182,
+    "lon": 113.91541,
+    "heading": 70.9,
+    "length": 3799,
+    "width": 60,
     "names": [
-      "13",
-      "31"
+      "07R",
+      "25L"
     ]
   },
   "helipad": {
@@ -257,7 +257,7 @@
   ],
   "custom": [
     {
-      "building": "京基100",
+      "building": "\u4eac\u57fa100",
       "kind": "tower",
       "height": 442,
       "color": "#9fb4c4"

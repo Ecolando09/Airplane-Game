@@ -3,19 +3,19 @@
   "bbox": [
     103.79,
     1.24,
-    103.93,
-    1.385
+    104.02,
+    1.4
   ],
-  "airport": "Paya Lebar Air Base",
+  "airport": "Singapore Changi",
   "runway": {
-    "lat": 1.36041,
-    "lon": 103.90951,
-    "heading": 203.2,
-    "length": 3788,
+    "lat": 1.36569,
+    "lon": 103.985,
+    "heading": 202.8,
+    "length": 3999,
     "width": 60,
     "names": [
-      "20",
-      "02"
+      "20R",
+      "02L"
     ]
   },
   "helipad": {

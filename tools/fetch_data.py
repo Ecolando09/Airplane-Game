@@ -14,7 +14,7 @@ from PIL import Image
 CITY = sys.argv[1] if len(sys.argv) > 1 else 'spartanburg'
 CFG = json.load(open(os.path.join(os.path.dirname(__file__), 'cities', f'{CITY}.json')))
 W, S, E, N = CFG['bbox']
-RELEASE = '2026-09-23.1'
+RELEASE = os.environ.get('OVERTURE_RELEASE', '2026-11-18.0')  # Overture keeps only the last two releases
 OUT = sys.argv[2] if len(sys.argv) > 2 else f'tools/data/{CITY}'
 os.makedirs(OUT, exist_ok=True)
 

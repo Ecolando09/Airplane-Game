@@ -1,4 +1,4 @@
-// Denver: a runway start is on Denver International (runway 8/26), the runway is
+// Denver: a runway start is on Denver International (runway 7/25), the runway is
 // clear, a plane takes off from it, and the city is still there.
 //
 //   npx vite build && node tools/tests/dia.mjs [screenshot dir]

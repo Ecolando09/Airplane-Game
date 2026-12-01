@@ -1,21 +1,21 @@
 {
   "name": "Spartanburg, SC",
   "bbox": [
-    -82.0,
+    -82.26,
     34.83,
     -81.78,
     35.0
   ],
-  "airport": "Downtown Memorial Airport",
+  "airport": "Greenville-Spartanburg International",
   "runway": {
-    "lat": 34.91574,
-    "lon": -81.95651,
-    "heading": 42,
-    "length": 1585,
-    "width": 46,
+    "lat": 34.8957,
+    "lon": -82.21885,
+    "heading": 32.2,
+    "length": 3353,
+    "width": 45,
     "names": [
-      "5",
-      "23"
+      "4",
+      "22"
     ]
   },
   "start": "Morgan Square",
@@ -102,7 +102,10 @@
     ]
   ],
   "imagery": [
-    "sentinel-s2-l2a-cogs/17/S/MU/2026/9/S2B_17SMU_20260927_0_L2A"
+    "sentinel-s2-l2a-cogs/17/S/MU/2026/9/S2B_17SMU_20260927_0_L2A",
+    "sentinel-s2-l2a-cogs/17/S/LU/2026/9/S2B_17SLU_20260927_0_L2A",
+    "sentinel-s2-l2a-cogs/17/S/LU/2026/9/S2C_17SLU_20260925_0_L2A",
+    "sentinel-s2-l2a-cogs/17/S/LU/2026/10/S2B_17SLU_20261007_0_L2A"
   ],
   "custom": [
     {
