@@ -62,8 +62,9 @@ export class NightLights {
         for (let s = 45 - carry; s < len; s += 45) {
           const x = x0 + (dx * s) / len;
           const z = z0 + (dz * s) / len;
-          lp.push(x, world.groundAt(x, z) + 7, z);
           const warm = rand() < 0.7;
+          if (world.inAirport?.(x, z)) continue; // (the airport has its own lights)
+          lp.push(x, world.groundAt(x, z) + 7, z);
           lc.push(1, warm ? 0.62 : 0.92, warm ? 0.25 : 0.8);
         }
         carry = (len + carry) % 45;

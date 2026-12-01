@@ -133,7 +133,14 @@ export class Props {
     this._m = new THREE.Matrix4();
     this._q = new THREE.Quaternion();
     this._up = new THREE.Vector3(0, 1, 0);
-    this._place();
+    // The map's objects go where older versions put them (before the airport), so shared ids match.
+    world.legacy?.(true);
+    try {
+      this._place();
+    } finally {
+      world.legacy?.(false);
+    }
+    this._placeAirport?.();
     // One instanced mesh per kind, with room for extra ones (cars taken off the road).
     const mat = legoMaterial({ vertexColors: true });
     const counts = {};

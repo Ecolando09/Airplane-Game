@@ -224,7 +224,7 @@ export class Flight {
     if (!this.onGround) this.onWater = false;
     if (this.onGround && this.onWater) {
       this.speed = Math.max(0, this.speed - 3 * dt); // water drag
-    } else if (this.onGround && this.speed > 15 && !this.world.isOnRunway(this.pos.x, this.pos.z)) {
+    } else if (this.onGround && this.speed > 15 && !(this.world.isOnPavement || this.world.isOnRunway).call(this.world, this.pos.x, this.pos.z)) {
       // Rough grass slows you down.
       this.speed = Math.max(0, this.speed - 6 * dt);
     }

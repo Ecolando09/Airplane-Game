@@ -223,6 +223,7 @@ export class Traffic {
       } else gy = this.google ? this.world.groundAt(x, z) : this.world.heightAt(x, z);
       const deck = this.world.deckAt(x, z); // on a bridge: on its deck, not in the river
       if (deck !== null) gy = deck;
+      if (this.world.inAirport?.(x, z, 8)) gy = -500; // the road under the airport is gone: out of sight (car numbers stay the same)
       p.set(x, gy + 0.2, z);
       car.x = x;
       car.z = z;

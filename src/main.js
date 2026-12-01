@@ -343,7 +343,7 @@ async function buildWorld() {
   setLook(settings.look);
   data = cityData;
   const before = new Set(scene.children);
-  world = new World(scene, data, { satImage, light: isPsg1() || prefs.low }); // light: simpler bridges
+  world = new World(scene, data, { satImage, light: isPsg1() || prefs.low, city: settings.city }); // light: simpler bridges
   traffic = new Traffic(scene, world, prefs.low ? 350 : IS_TOUCH || isPsg1() ? 900 : 2500, { city: settings.city, detail: prefs.low || isPsg1() ? 40 : IS_TOUCH ? 80 : 150, lightCap: prefs.low || isPsg1() ? 300 : 1200 });
   props = new Props(scene, world);
   grownLights?.dispose();
@@ -1132,7 +1132,7 @@ function drawMinimap() {
   // Pins (address, Denny's) and the runway; arrows at the edge when off the map.
   // (During a Beer Run shift only the delivery target is marked.)
   const pins = [...(play() ? [] : [...world.locators.map((l) => ({ x: l.x, z: l.z, color: '#' + l.color.toString(16).padStart(6, '0'), name: l.name })),
-    { x: rw.x, z: rw.z, color: '#1b2a34', name: 'Airport' }]), ...pings.map((pg) => ({ x: pg.x, z: pg.z, color: pg.color, name: `📍 ${pg.name}` }))];
+    { ...(world.airport ? world.airport.toWorld(world.airport.L.term.a, world.airport.L.term.s0 + 20) : { x: rw.x, z: rw.z }), color: '#1b2a34', name: 'Airport' }]), ...pings.map((pg) => ({ x: pg.x, z: pg.z, color: pg.color, name: `📍 ${pg.name}` }))];
   mctx.font = '700 14px system-ui, sans-serif';
   for (const pin of pins) {
     let [x, y] = toMap(pin.x, pin.z);
@@ -4482,7 +4482,7 @@ let ghostNoted = false;
 function updateBlockers(dt) {
   colView.update(dt, flight.pos);
   if (!isBot) return;
-  if (flight.blockedT > 0.5 && flight.blocker !== flashed) {
+  if (flight.blockedT > 0.5 && flight.blocker !== flashed && !flight.blocker?.quiet) { // (the airport's walls don't flash)
     flashed = flight.blocker;
     colView.flash(flashed);
     if (DEBUG) console.log('robot blocked by', flashed.t, { id: flashed.id, x: Math.round(flashed.x ?? flashed.minx), z: Math.round(flashed.z ?? flashed.minz), bottom: flashed.bottom, top: Math.round(flashed.top), breakable: world.breakable(flashed) });
@@ -5102,6 +5102,7 @@ function frame() {
   input.skipPads = split.padIndexes;
   input.pollButtons(!!navRoot());
   if (!SPLIT_CHILD) split.update(!building);
+  if (world.airport) world.airport.focus = flight.pos;
   world.update(timer.getElapsed());
   if (beerRun && !beerRun.active) beerRun.update(dt, {}); // finish the kegs' flight animations
   if (google) google.update(renderer);

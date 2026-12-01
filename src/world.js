@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { LEGO, legoMaterial, isLego } from './lego.js';
 import { buildLandmark } from './landmarks.js';
 import { Bridges } from './bridges.js';
+import { planAirport, flattenCampus, inCampus, toWorld, drawAirportMap, Airport } from './airport.js';
 
 const CHUNK = 1600; // meters per culling chunk
 const GRID = 200; // meters per collision cell
@@ -41,7 +42,8 @@ export class World {
   /**
    * @param {object} opts.satImage  satellite photo of the map area (realistic look)
    */
-  constructor(scene, data, { satImage = null, light = false } = {}) {
+  constructor(scene, data, { satImage = null, light = false, city = '' } = {}) {
+    this.city = city;
     this.light = light; // PSG1 / Low graphics: simpler extras (bridges)
     this.scene = scene;
     this.data = data;
@@ -59,6 +61,7 @@ export class World {
 
     this._setupElevation();
     this._buildWaterMask();
+    this._planAirport();
     this.mapCanvas = this._drawMap();
     this._buildTerrain();
     this._buildRunway();
@@ -73,6 +76,55 @@ export class World {
     this._buildClouds();
     this.landmarks = data.landmarks.map((l) => ({ ...l, y: this.heightAt(l.x, l.z) }));
     this.locators = this._buildLocators(data.locators || []);
+    // The airport last, so its colliders are numbered after everything above (rooms share the numbers).
+    this.airport = new Airport(this);
+  }
+
+  // ---------------------------------------------------------------- airport site
+  /**
+   * Plan 10: pick a site for the airport beside the runway and flatten it. Map
+   * buildings and trees on it are left out (see inAirport), but still take their
+   * numbers, so a room's knocked-down buildings line up across game versions.
+   */
+  _planAirport() {
+    this.airportSite = planAirport(this, this.city);
+    this._hOld = Float32Array.from(this.h); // the ground before the campus was flattened (for placing props as before)
+    flattenCampus(this, this.airportSite);
+    const site = this.airportSite;
+    const c = toWorld(site, (site.rect.a0 + site.rect.a1) / 2, site.rect.s1 / 2);
+    this._dry(c.x, c.z, Math.hypot(site.rect.a1 - site.rect.a0, site.rect.s1) / 2 + 20, (x, z) => inCampus(site, x, z, 10));
+    this._cleared = new Map(); // the left-out buildings and trees, by grid cell (for placing props as before)
+  }
+
+  /** Is (x, z) on the airport's campus? */
+  inAirport(x, z, pad = 0) {
+    return inCampus(this.airportSite, x, z, pad);
+  }
+
+  /** A map building or tree left out because it stood on the airport's site: it keeps its number. */
+  _clearCollider(c, minx, minz, maxx, maxz) {
+    c.id = this.byId.length;
+    this.byId.push({ id: c.id, dead: true, gone: true });
+    c.legacy = true;
+    for (let gx = Math.floor(minx / GRID); gx <= Math.floor(maxx / GRID); gx++) {
+      for (let gz = Math.floor(minz / GRID); gz <= Math.floor(maxz / GRID); gz++) {
+        const k = gx * 100000 + gz;
+        let list = this._cleared.get(k);
+        if (!list) this._cleared.set(k, (list = []));
+        list.push(c);
+      }
+    }
+  }
+
+  /**
+   * While on, the world looks as it did before the airport (old ground heights, the
+   * left-out buildings and trees, no airport colliders): Props places the map's
+   * objects exactly where older versions of the game do, so their shared ids match.
+   */
+  legacy(on) {
+    if (on === !!this._legacyOn) return;
+    this._legacyOn = on;
+    [this.h, this._hOld] = [this._hOld, this.h];
   }
 
   // ------------------------------------------------------------ water & pins
@@ -246,6 +298,19 @@ export class World {
     return this._rawHeight(x, z);
   }
 
+  /** Ground height before the airport's campus was flattened. */
+  _legacyHeight(x, z) {
+    this.legacy(true);
+    const y = this._rawHeight(x, z);
+    this.legacy(false);
+    return y;
+  }
+
+  /** On the runway, a taxiway or an apron (a plane rolls freely; on grass it slows). */
+  isOnPavement(x, z) {
+    return this.isOnRunway(x, z) || !!this.airport?.pavedAt(x, z);
+  }
+
   isOnRunway(x, z) {
     const rw = this.runway;
     const ox = x - rw.x;
@@ -327,6 +392,7 @@ export class World {
       }
     }
     g.setLineDash([]);
+    if (this.airportSite) drawAirportMap(g, this.airportSite, (x, z) => [(x + this.halfX) * sx, (z + this.halfZ) * sz]);
     return cv;
   }
 
@@ -493,6 +559,15 @@ export class World {
     for (const [x, z, w, d, h, ang, house] of this.data.boxes) {
       const c = Math.cos(ang);
       const s = Math.sin(ang);
+      if (this.inAirport(x, z)) {
+        const R = Math.hypot(w, d) / 2;
+        const base = this._legacyHeight(x, z) - 1;
+        this._clearCollider({ t: 'box', x, z, c, s, hw: w / 2, hd: d / 2, base, top: base + 1 + h + (house ? Math.min(w, d) * 0.42 : 0) },
+          x - R + this.halfX, z - R + this.halfZ, x + R + this.halfX, z + R + this.halfZ);
+        r(); // (the random colours of the buildings after it stay the same)
+        if (house) r();
+        continue;
+      }
       let gmin = Infinity;
       let gmax = -Infinity;
       for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1], [0, 0]]) {
@@ -543,6 +618,12 @@ export class World {
       }
       const base = gmin - 1;
       const top = gmax + h;
+      if (this.inAirport((minx + maxx) / 2, (minz + maxz) / 2)) {
+        this._clearCollider({ t: 'poly', p, top: this._legacyHeight(p[0], p[1]) + h, base, minx, minz, maxx, maxz },
+          minx + this.halfX, minz + this.halfZ, maxx + this.halfX, maxz + this.halfZ);
+        r();
+        continue;
+      }
       const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: top - base, bevelEnabled: false });
       geo.rotateX(-Math.PI / 2);
       geo.translate(0, base, 0);
@@ -612,6 +693,14 @@ export class World {
       const k = this._chunkKey(x, z);
       if (!chunks.has(k)) chunks.set(k, { trunk: [], round: [], pine: [] });
       const ch = chunks.get(k);
+      if (this.inAirport(x, z)) {
+        const y0 = this._legacyHeight(x, z) - 0.5;
+        r(); // (keeps the random colours of the trees after it the same)
+        r();
+        this._clearCollider({ t: 'tree', x, z, rad: 3.5 * s, top: y0 + 13 * s, base: y0, h: 13 * s },
+          x - 4 + this.halfX, z - 4 + this.halfZ, x + 4 + this.halfX, z + 4 + this.halfZ);
+        continue;
+      }
       const y = this.heightAt(x, z) - 0.5;
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * Math.PI);
       m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s));
@@ -716,7 +805,8 @@ export class World {
     const rw = this.runway;
     const back = rw.length / 2 - 40;
     // Well off to the side of the runway's far end, out of the takeoff view.
-    const side = rw.width / 2 + 120;
+    // (On the other side from the airport, which sits on the right in some cities.)
+    const side = (rw.width / 2 + 120) * (this.airportSite?.side === 1 ? -1 : 1);
     spots.push({ x: rw.x - rw.fx * back - rw.fz * side, z: rw.z - rw.fz * back + rw.fx * side, r: 0 });
     for (const sp of spots) this.toilets.push(this.addToilet(sp).at);
   }
@@ -1190,12 +1280,16 @@ export class World {
   // -------------------------------------------------------------- collision
   /** True if a sphere at `p` with radius `rad` touches a building or tree. */
   hitsObstacle(p, rad) {
-    const list = this.colliders.get(
-      Math.floor((p.x + this.halfX) / GRID) * 100000 + Math.floor((p.z + this.halfZ) / GRID)
-    );
+    const key = Math.floor((p.x + this.halfX) / GRID) * 100000 + Math.floor((p.z + this.halfZ) / GRID);
+    if (this._legacyOn && this._hitList(this._cleared.get(key), p, rad, true)) return true;
+    return this._hitList(this.colliders.get(key), p, rad, this._legacyOn);
+  }
+
+  _hitList(list, p, rad, legacy) {
     if (!list) return false;
     for (const c of list) {
-      if (c.dead) continue; // knocked down
+      if (c.dead && !c.legacy) continue; // knocked down
+      if (c.airport && (legacy || this.ghost)) continue; // (placing props as older versions did; Google 3D: the real airport is in the imagery)
       if (p.y - rad > c.top || p.y + rad < c.bottom) continue; // bottom: open space under bridges and arches
       if (c.t === 'box') {
         const dx = p.x - c.x;
