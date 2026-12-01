@@ -342,6 +342,32 @@ export function otherModel(kind, style, opts = {}) {
     for (const s of [-1, 1]) P.push(box(0.45, 0.25, 0.08, HEAD, s * 1.0, 1.05, -5.06), box(0.3, 0.5, 0.08, TAIL, s * 1.2, 1.2, 5.02));
     if (!real) P.push(...studs(3, 3, 0.8, 3.1, 0, -3.65, red));
     wheelsAt([[-1.3, -3.6], [1.3, -3.6], [-1.3, 2.4], [1.3, 2.4], [-1.3, 3.9], [1.3, 3.9]], 0.7);
+  } else if (kind === 'heli' || kind === 'medheli' || kind === 'newsheli') {
+    // A plain civil helicopter (plan 10 part B): pod body with a glass bubble nose, a tail
+    // boom with a fin and tail rotor, two skids and a two-blade rotor. About 11 m long.
+    // 'heli' takes its tint; the medical and news ones have fixed liveries.
+    const body = kind === 'medheli' ? LEGO.white : kind === 'newsheli' ? LEGO.blue : WHITE;
+    const trim = kind === 'medheli' ? LEGO.red : kind === 'newsheli' ? LEGO.white : DARK;
+    const seg = real ? 16 : 8;
+    P.push(colour(new THREE.SphereGeometry(1.5, seg, seg).scale(1, 0.95, 1.6).translate(0, 1.95, 0.2), body));
+    P.push(colour(new THREE.SphereGeometry(1.25, seg, seg, 0, Math.PI * 2, 0, Math.PI * 0.62).rotateX(-Math.PI / 2).scale(1, 1, 1.15).translate(0, 2.0, -1.2), GLASS));
+    P.push(colour(new THREE.CylinderGeometry(0.28, 0.5, 5.6, seg).rotateX(Math.PI / 2).translate(0, 2.35, 4.4), body));
+    P.push(box(0.16, 1.5, 0.9, body, 0, 3.0, 7.0), box(1.8, 0.12, 0.6, body, 0, 2.4, 6.4));
+    P.push(box(0.12, 1.5, 0.12, DARK, 0.25, 2.5, 7.2), box(0.12, 0.12, 1.5, DARK, 0.25, 2.5, 7.2)); // tail rotor
+    P.push(box(3.0, 0.14, 0.14, trim, 0, 1.9, 0.2).scale(1, 1, 1), box(0.06, 0.4, 3.6, trim, 1.48, 1.85, 0.4), box(0.06, 0.4, 3.6, trim, -1.48, 1.85, 0.4));
+    for (const x of [-1.1, 1.1]) {
+      P.push(box(0.14, 0.14, 4.2, DARK, x, 0.12, 0.2));
+      for (const z of [-0.8, 1.3]) P.push(box(0.1, 0.8, 0.1, DARK, x * 0.85, 0.5, z));
+    }
+    P.push(cylY(0.22, 0.7, DARK, 0, 3.2, 0.3), box(1.2, 0.35, 1.5, body, 0, 3.0, 0.5));
+    if (!opts.noProp) {
+      P.push(box(10, 0.08, 0.35, DARK, 0, 3.55, 0.3), box(0.35, 0.08, 10, DARK, 0, 3.55, 0.3));
+    }
+    if (kind === 'medheli') {
+      for (const x of [-1.52, 1.52]) P.push(box(0.04, 0.8, 0.25, LEGO.red, x, 2.1, 0.6), box(0.04, 0.25, 0.8, LEGO.red, x, 2.1, 0.6));
+    }
+    if (kind === 'newsheli') P.push(colour(new THREE.SphereGeometry(0.35, 10, 8).translate(0, 0.9, -1.4), LEGO.black), box(1.0, 0.4, 0.04, LEGO.red, 1.5, 2.3, 1.4));
+    if (!real) P.push(...studs(2, 2, 0.8, 3.18, 0.5, 0, body));
   } else if (kind === 'plane') {
     // A small high-wing plane like the one you fly: fuselage, wing with struts, tail, propeller.
     const fus = new THREE.CylinderGeometry(0.75, 0.45, 7.2, real ? 14 : 8).rotateX(Math.PI / 2).translate(0, 1.9, 0.4);

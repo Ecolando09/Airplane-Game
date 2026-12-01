@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { glowTexture } from './nightlights.js';
 import { vehicleInfo, EMERGENCY } from './vehicles.js';
-import { addNavLights, parkedPlaneSpec } from './navlights.js';
+import { addNavLights, parkedPlaneSpec, parkedHeliSpec } from './navlights.js';
 
 // Lights on the cars, trucks and boats the robot supersizes and drives (and on
 // friends' rides): headlights and red tail lights, a boat's red/green bow lights
@@ -64,6 +64,7 @@ export function vehicleLights(kind, model) {
 /** Lights for a ride model (a friend's car or plane): put on, sized with the model. */
 export function addRideLights(model, kind, propsKinds) {
   if (kind === 'plane') return addNavLights(model, parkedPlaneSpec(1, 0));
+  if (kind === 'heli' || kind === 'medheli' || kind === 'newsheli') return addNavLights(model, parkedHeliSpec(1, 0));
   const l = vehicleLights(kind, propsKinds?.[kind]?.model);
   if (l) model.group.add(l);
   const em = emergencyLights(kind, false); // a friend's police car or fire engine: on when they switch it on

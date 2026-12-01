@@ -23,7 +23,7 @@ import { RingRace, RampageGame } from './games.js';
 import { PottyTime } from './pottytime.js';
 import { ColliderView } from './colliderview.js';
 import { NightLights } from './nightlights.js';
-import { addNavLights, updateNavLights, parkedPlaneSpec } from './navlights.js';
+import { addNavLights, updateNavLights, parkedPlaneSpec, parkedHeliSpec } from './navlights.js';
 import { vehicleLights, addRideLights, setVehicleLightsNight, GrownLights, emergencyLights, updateEmergencyLights, EmergencyProps, lightsOn } from './vehlights.js';
 import { vehicleInfo } from './vehicles.js';
 import { Dashboard } from './dashboard.js';
@@ -204,6 +204,7 @@ const mp = new Multiplayer({
       const [, kind, tint] = v.split(':');
       const group = new THREE.Group();
       if (props.info(kind)) group.add(props.mesh(kind, Number(tint)));
+      else group.add(new THREE.Mesh(new THREE.BoxGeometry(3, 2, 6).translate(0, 1, 0), new THREE.MeshLambertMaterial({ color: Number(tint) || 0xcccccc }))); // (something from a newer version of the game)
       const model = { group };
       addRideLights(model, kind, props?.kinds); // head/tail lights, or a flown parked plane's nav lights
       return model;
@@ -472,7 +473,7 @@ function makeBotModel(kind, tint = null) {
 }
 /** Before changing into the robot: the right robot for what you are flying (your own vehicle or a parked plane you took). */
 function ensureBotFor(model) {
-  const kind = model.parked ? 'plane' : settings.vehicle;
+  const kind = model.parked ? (props.info(model.parked.kind)?.lift ? 'heli' : 'plane') : settings.vehicle;
   const tint = model.parked ? model.parked.tint : null;
   if (bot.model.robotKind === kind && bot.model.tint === tint) return;
   disposeObjects([bot.model.group]);
@@ -4523,7 +4524,7 @@ function updateDriveButton() {
     } else if (it) {
       const info = props.info(it.kind);
       $('driveName').textContent = `${info.proper ? '' : 'the '}${info.name}`;
-      $('driveVerb').textContent = info.fly ? '✈️ FLY' : info.water ? '⛵ SAIL' : '🚗 DRIVE';
+      $('driveVerb').textContent = info.lift ? '🚁 FLY' : info.fly ? '✈️ FLY' : info.water ? '⛵ SAIL' : '🚗 DRIVE';
     }
   }
   $('driveBtn').hidden = !it;
@@ -4533,7 +4534,7 @@ function enterVehicle() {
   const it = driveTargetNow;
   if (!it || rampage.driving || !isBot || !running) return false;
   if (it === leftBehind) return getBackIn();
-  if (props.info(it.kind).fly) enterParkedPlane(it);
+  if (props.info(it.kind).fly) enterParkedAircraft(it);
   else rampage.enterCar(flight, it);
   updateBotHud();
   return true;
@@ -4722,68 +4723,104 @@ function getBackIn() {
   message(`${lb.vehicle === 'heli' ? '🚁' : VEHICLE_ICON[lb.vehicle]} Back in your ${VEHICLE_SHORT[lb.vehicle]}!`, 2.5);
   return true;
 }
-/** Climb into a parked plane: it becomes your plane, in its colour, where it was parked. */
-function enterParkedPlane(it) {
+/**
+ * Climb into a parked plane or helicopter: it becomes your aircraft, in its colour,
+ * where it was parked (a helicopter flies with the copter's controls).
+ */
+function enterParkedAircraft(it) {
+  const info = props.info(it.kind);
+  const lift = !!info.lift;
   const at = { x: it.x, z: it.z, yaw: it.yaw };
   rampage.release(flight);
   parkOwnVehicle(it.x, it.z, props.radius(it)); // the plane (or copter) you came in waits here
   it.held = true;
   props._write(it);
   mpShareProp('pick', it);
-  takenPlane = { it, x: at.x, z: at.z, yaw: at.yaw, prevVehicle: settings.vehicle };
-  if (isHeli || ownStale || settings.vehicle !== 'plane') {
+  takenPlane = { it, kind: it.kind, x: at.x, z: at.z, yaw: at.yaw, prevVehicle: takenPlane?.prevVehicle ?? settings.vehicle };
+  const want = lift ? 'heli' : 'plane';
+  if (isHeli !== lift || ownStale || settings.vehicle !== want || plane.parked) {
     ownStale = false;
-    settings.vehicle = 'plane';
+    settings.vehicle = want;
     saveSettings();
     buildVehicle();
   } else leaveBot();
   dressAsParked(plane, it);
   flight.reset();
-  flight.pos.set(at.x, world.heightAt(at.x, at.z) + plane.gearHeight, at.z);
-  flight.quat.setFromAxisAngle(Y_AXIS, at.yaw);
-  tilt = GROUND_TILT;
+  if (lift) {
+    // (HeliFlight.reset() jumps to the hospital's pad: put it back where the helicopter stood.)
+    flight.pos.set(at.x, world.heightAt(at.x, at.z) + plane.gearHeight, at.z);
+    flight.yaw = at.yaw;
+    flight._updateQuat();
+    tilt = 0;
+  } else {
+    flight.pos.set(at.x, world.heightAt(at.x, at.z) + plane.gearHeight, at.z);
+    flight.quat.setFromAxisAngle(Y_AXIS, at.yaw);
+    tilt = GROUND_TILT;
+  }
   input.syncThrottle(flight.throttle);
+  input.resetLift();
   camInit = false;
   plane.group.visible = true;
   setBotUi();
   sound.blip('transform');
-  message('✈️ You took the parked plane!<small>Full throttle to take off</small>', 3);
+  message(lift ? `🚁 You took the ${info.name}!<small>${input.isTouch ? 'Push LIFT up' : isPsg1() || padPlay ? 'Right stick up' : 'Hold W (or the LIFT slider)'} to take off</small>`
+    : '✈️ You took the parked plane!<small>Full throttle to take off</small>', 3);
 }
 /**
- * Fly the plane you found as it is: its own shape, colour and size (the flying
- * itself uses the plane's flight model). Stays that way through robot changes
- * until a restart gives you your own vehicle back.
+ * Fly the aircraft you found as it is: its own shape, colour and size (the flying
+ * itself uses the plane's or the copter's flight model). Stays that way through robot
+ * changes until a restart gives you your own vehicle back.
  */
 function dressAsParked(model, it) {
+  const lift = !!props.info(it.kind)?.lift;
   for (const c of model.group.children) if (c !== model.floats) c.visible = false;
-  const mesh = props.planeBodyMesh(it.tint);
-  // Its own propeller, separate so it spins (two blades, a blur disc when fast).
+  const mesh = props.aircraftBodyMesh(it.kind, it.tint);
+  const sc = it.scale || 1;
   const prop = new THREE.Group();
-  prop.position.set(0, 1.9, -3.42);
-  const bladeMat = new THREE.MeshLambertMaterial({ color: 0x2b2f33 });
-  for (const a of [0, Math.PI / 2]) {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.6, 0.08), bladeMat);
-    blade.rotation.z = a;
-    blade.rotation.y = 0.25;
-    prop.add(blade);
+  let disc;
+  if (lift) {
+    // A main rotor (two long blades and a blur disc) on the mast, and a tail rotor.
+    prop.position.set(0, 3.55, 0.3);
+    const bladeMat = new THREE.MeshLambertMaterial({ color: 0x2b2f33 });
+    for (const a of [0, Math.PI / 2]) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(10, 0.08, 0.35), bladeMat);
+      blade.rotation.y = a;
+      prop.add(blade);
+    }
+    disc = new THREE.Mesh(new THREE.CircleGeometry(5, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x333333, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    prop.add(disc);
+    model.animate = (fl, dt) => {
+      prop.rotation.y += (18 + fl.throttle * 20) * dt;
+      disc.material.opacity = fl.onGround ? 0.04 : 0.1;
+    };
+  } else {
+    // Its own propeller, separate so it spins (two blades, a blur disc when fast).
+    prop.position.set(0, 1.9, -3.42);
+    const bladeMat = new THREE.MeshLambertMaterial({ color: 0x2b2f33 });
+    for (const a of [0, Math.PI / 2]) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.6, 0.08), bladeMat);
+      blade.rotation.z = a;
+      blade.rotation.y = 0.25;
+      prop.add(blade);
+    }
+    disc = new THREE.Mesh(new THREE.CircleGeometry(1.35, 32), new THREE.MeshBasicMaterial({ color: 0x333333, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    prop.add(disc);
   }
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.35, 32), new THREE.MeshBasicMaterial({ color: 0x333333, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
-  prop.add(disc);
   mesh.add(prop);
   model.propBlur?.removeFromParent(); // the bush plane's cockpit blur, if it had one
   model.propBlur = null;
   model.propeller = prop;
   model.propDisc = disc;
-  mesh.scale.setScalar(it.scale || 1);
-  mesh.position.y = -model.gearHeight; // its wheels on the ground
+  mesh.scale.setScalar(sc);
+  mesh.position.y = -model.gearHeight; // its wheels (or skids) on the ground
   model.group.add(mesh);
-  model.parked = { mesh, kind: it.kind, tint: it.tint, scale: it.scale || 1 };
+  model.parked = { mesh, kind: it.kind, tint: it.tint, scale: sc };
   model.cockpitHidden = [];
-  // First person: in its own cabin, under the high wing.
-  model.cockpitEye = new THREE.Vector3(0, 2.8 * (it.scale || 1) - model.gearHeight, -2.15 * (it.scale || 1)); // up front, eyes over the nose
+  // First person: in its own cabin.
+  model.cockpitEye = lift ? new THREE.Vector3(0, 2.4 * sc - model.gearHeight, -1.3 * sc) : new THREE.Vector3(0, 2.8 * sc - model.gearHeight, -2.15 * sc);
   model.updateBoosters = () => {}; // (the bush plane's turbo flames would float in the wrong place)
   model.wheels = []; // its own wheels are part of its model
-  addNavLights(model, parkedPlaneSpec(it.scale || 1, model.gearHeight)); // lights on its own wingtips
+  addNavLights(model, lift ? parkedHeliSpec(sc, model.gearHeight) : parkedPlaneSpec(sc, model.gearHeight)); // lights on its own body
 }
 /** Give a model's accent parts a colour (a parked plane you took keeps its paint). */
 function paintModel(model, hex) {
@@ -5114,7 +5151,7 @@ function frame() {
       size: isBot ? bot.walk.size : 1, sit: potty.sitting > 0, paint: ownPaint(),
       form: !isBot && plane.batmobile && !flight.isCar ? 'fly' : undefined,
       ride: isBot && rampage.driving ? { kind: rampage.driving.item.kind, tint: rampage.driving.item.tint, scale: rampage.driving.item.scale || 1, em: emState() }
-        : !isBot && plane?.parked ? { kind: 'plane', tint: plane.parked.tint, scale: plane.parked.scale, lift: +plane.gearHeight.toFixed(2) } : null,
+        : !isBot && plane?.parked ? { kind: plane.parked.kind, tint: plane.parked.tint, scale: plane.parked.scale, lift: +plane.gearHeight.toFixed(2) } : null,
       cash: beerRun?.active ? beerRun.cash : game?.active ? Math.round(game.total ?? game.next * 100) : undefined,
     });
   }

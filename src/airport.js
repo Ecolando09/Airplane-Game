@@ -366,6 +366,11 @@ export class Airport {
     return toLocal(this.site, x, z);
   }
 
+  /** Yaw (facing, about +Y) for a direction given in airport coordinates. */
+  yaw(da, ds) {
+    return yawOf(this.site, da, ds);
+  }
+
   /** Ground height at the airport (it's all flat, at the runway's height). */
   get y() {
     return this.site.rw.y;

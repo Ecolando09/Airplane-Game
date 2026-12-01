@@ -49,6 +49,16 @@ export function parkedPlaneSpec(scale = 1, lift = 0) {
   };
 }
 
+/** A helicopter you took (plan 10 part B): lights on the tail boom, the belly and the nose. */
+export function parkedHeliSpec(scale = 1, lift = 0) {
+  const p = (x, y, z) => [x * scale, y * scale - lift, z * scale];
+  return {
+    left: p(-1.5, 1.9, 0.4), right: p(1.5, 1.9, 0.4), tail: p(0, 3.6, 7.3),
+    beacons: [p(0, 3.3, 1.2), p(0, 0.7, 0.4)], strobes: [p(0, 2.4, 7.2)],
+    landing: [p(0, 0.9, -1.8)],
+  };
+}
+
 const live = new Set(); // light sets to update each frame
 
 function sprite(color, size) {

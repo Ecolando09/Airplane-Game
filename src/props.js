@@ -85,6 +85,10 @@ const KINDS = {
     cyl(1.3, 2.6, 0xc0c6cc, 0, 1.3, 0), cyl(1.36, 0.25, 0x8d949b, 0, 0.5, 0), cyl(1.36, 0.25, 0x8d949b, 0, 2.1, 0)] },
   plane: { drive: true, fly: true, name: 'parked plane', r: 5, tint: true, make: detailed('plane') },
   tanker: { drive: true, name: 'fuel truck', r: 4.5, make: detailed('tanker') },
+  // Helicopters to fly (plan 10 part B): at the airport's helipads and by the hospital's pad.
+  heli: { drive: true, fly: true, lift: true, name: 'helicopter', r: 5.5, tint: true, make: detailed('heli') },
+  medheli: { drive: true, fly: true, lift: true, name: 'medical helicopter', r: 5.5, make: detailed('medheli') },
+  newsheli: { drive: true, fly: true, lift: true, name: 'news helicopter', r: 5.5, make: detailed('newsheli') },
   marble: { name: 'marble block', r: 2.4, make: () => [box(3.4, 2.6, 3.4, 0xf2f1ec, 0, 1.3, 0), box(3.45, 0.15, 3.45, 0xd9d6cc, 0, 1.6, 0)] },
   truck: { drive: true, chime: true, name: 'ice cream truck', r: 3.6, make: detailed('truck') },
   // Emergency vehicles: flashing lights and a siren (switched on and off while driving).
@@ -272,6 +276,54 @@ export class Props {
   }
 
   /**
+   * The airport (plan 10), after everything the map places: the small planes, fuel
+   * trucks and emergency vehicles that were beside the runway move off the new
+   * pavement (same ids, new places), then the airport's own things are added at
+   * the end, so every older id stays the same.
+   */
+  _placeAirport() {
+    const w = this.world;
+    const ap = w.airport;
+    if (!ap) return;
+    const L = ap.L;
+    const spot = (a, s, da, ds, kind, tint = LEGO.white) => {
+      const p = ap.toWorld(a, s);
+      return { kind, x: p.x, z: p.z, yaw: ap.yaw(da, ds), tint };
+    };
+    let tie = 0;
+    let truck = 0;
+    let em = 0;
+    for (const it of this.items) {
+      if (!/^(plane|tanker|police|ambulance|firetruck)$/.test(it.kind)) continue;
+      if (!w.inAirport(it.x, it.z, 12) && !ap.pavedAt(it.x, it.z)) continue;
+      let to;
+      if (it.kind === 'plane') to = L.tiedowns[tie++ % L.tiedowns.length];
+      else if (it.kind === 'tanker') to = { a: (L.tanks[0]?.a ?? L.a0) + 14 - truck++ * 9, s: 214 };
+      else to = { a: (L.fire?.a ?? L.a0) - 7 + em++ * 7, s: 208 };
+      const q = spot(to.a, to.s, 0, -1, it.kind);
+      Object.assign(it, { x: q.x, z: q.z, yaw: q.yaw });
+    }
+    const add = (o) => this.items.push(o);
+    // Helicopters on the airport's helipads, in assorted colours.
+    const heliTints = [LEGO.red, LEGO.yellow, LEGO.white, LEGO.blue];
+    L.pads.forEach((p, k) => add(spot(p.a, p.s, -1, 0, 'heli', heliTints[k % heliTints.length])));
+    // One beside the city's own helipad (your copter starts on the pad): a news one at a TV station's pad.
+    const hp = w.data.helipad;
+    if (hp) {
+      const kind = /news|tv\b/i.test(hp.name || '') ? 'newsheli' : 'medheli';
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const x = hp.x + Math.cos(a) * 22;
+        const z = hp.z + Math.sin(a) * 22;
+        const y = w.heightAt(x, z);
+        if (w.isWater(x, z) || w.hitsObstacle({ x, y: y + 3, z }, 6)) continue;
+        add({ kind, x, z, yaw: a + Math.PI / 2, tint: LEGO.white });
+        break;
+      }
+    }
+  }
+
+  /**
    * Open water just off the shore nearest (x0, z0), close enough to step aboard
    * from the bank: { x, z, yaw } lying alongside the shore, or null.
    */
@@ -442,15 +494,20 @@ export class Props {
     if (!it.held) this._write(it);
   }
 
-  /** The parked plane without its propeller blade (to fly it, with a spinning one added). */
-  planeBodyMesh(tint) {
-    if (!this._planeBody) {
-      this._planeBody = mergeGeometries(otherModel('plane', isLego() ? 'lego' : 'real', { noProp: true }));
-      this._planeBody.computeVertexNormals();
+  /** A parked plane or helicopter without its propeller or rotor (to fly it, with a spinning one added). */
+  aircraftBodyMesh(kind, tint) {
+    this._bodies ||= {};
+    if (!this._bodies[kind]) {
+      this._bodies[kind] = mergeGeometries(otherModel(kind, isLego() ? 'lego' : 'real', { noProp: true }));
+      this._bodies[kind].computeVertexNormals();
     }
-    const m = this.mesh('plane', tint);
-    m.geometry = this._planeBody;
+    const m = this.mesh(kind, tint);
+    m.geometry = this._bodies[kind];
     return m;
+  }
+
+  planeBodyMesh(tint) {
+    return this.aircraftBodyMesh('plane', tint);
   }
 
   /** A loose mesh of a kind (for carrying, throwing and other players' hands). */
