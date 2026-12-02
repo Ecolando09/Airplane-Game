@@ -714,7 +714,8 @@ export class RobotWalk {
     // jump turns the robot into something that flies.
     const jets = !this.onGround && input.brake;
     const big = Math.sqrt(this.size); // a bigger robot takes bigger steps
-    const top = ((input.run ?? input.throttle > 0) || jets ? RUN : WALK) * (this.onWater ? 0.6 : 1) * this.turboNow * big; // T2X, T3X: rocket-powered
+    let top = ((input.run ?? input.throttle > 0) || jets ? RUN : WALK) * (this.onWater ? 0.6 : 1) * this.turboNow * big; // T2X, T3X: rocket-powered
+    if (this.indoors) top = Math.min(top, (input.run ?? input.throttle > 0) || jets ? 8 : 5); // (a hallway, not a racetrack)
     const f = this.forward;
     const r = this.right;
     // Side-stepping is sized with the robot too (it used to be full size always,

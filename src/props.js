@@ -89,6 +89,14 @@ const KINDS = {
   heli: { drive: true, fly: true, lift: true, name: 'helicopter', r: 5.5, tint: true, make: detailed('heli') },
   medheli: { drive: true, fly: true, lift: true, name: 'medical helicopter', r: 5.5, make: detailed('medheli') },
   newsheli: { drive: true, fly: true, lift: true, name: 'news helicopter', r: 5.5, make: detailed('newsheli') },
+  // The airport (plan 10 parts A and D): jets at the gates (the boardable one flies), and ground vehicles.
+  airliner: { drive: true, fly: true, airliner: true, name: 'airliner', r: 16, make: detailed('airliner') },
+  jetliner: { name: 'airliner', r: 16, make: detailed('jetliner') },
+  jetliner2: { name: 'airliner', r: 16, make: detailed('jetliner2') },
+  jetliner3: { name: 'airliner', r: 16, make: detailed('jetliner3') },
+  tug: { drive: true, name: 'baggage tug', r: 1.8, make: detailed('tug') },
+  pushback: { drive: true, name: 'pushback tractor', r: 3, make: detailed('pushback') },
+  stairs: { drive: true, name: 'stairs truck', r: 3.5, make: detailed('stairs') },
   marble: { name: 'marble block', r: 2.4, make: () => [box(3.4, 2.6, 3.4, 0xf2f1ec, 0, 1.3, 0), box(3.45, 0.15, 3.45, 0xd9d6cc, 0, 1.6, 0)] },
   truck: { drive: true, chime: true, name: 'ice cream truck', r: 3.6, make: detailed('truck') },
   // Emergency vehicles: flashing lights and a siren (switched on and off while driving).
@@ -307,6 +315,19 @@ export class Props {
     // Helicopters on the airport's helipads, in assorted colours.
     const heliTints = [LEGO.red, LEGO.yellow, LEGO.white, LEGO.blue];
     L.pads.forEach((p, k) => add(spot(p.a, p.s, -1, 0, 'heli', heliTints[k % heliTints.length])));
+    // Jets at the stands: a boardable one where there's a gate for it, parked ones in other colours.
+    const OTHERS = ['jetliner', 'jetliner2', 'jetliner3'];
+    L.stands.forEach((st, k) => add(spot(st.a, L.standS, 0, 1, st.board ? 'airliner' : OTHERS[k % OTHERS.length])));
+    // Ground vehicles by the stands, and cars in the car park.
+    const few = w.light;
+    L.stands.forEach((st, k) => {
+      add(spot(st.a + 15, 150, 0, 1, 'tug'));
+      if (k === 0 || !few) add(spot(st.a - 17, 128, 1, 0, k % 2 ? 'stairs' : 'pushback'));
+    });
+    if (!few) {
+      const cars = ['car', 'suv', 'van', 'car', 'pickup', 'car'];
+      cars.forEach((kind, k) => add(spot(L.a0 - L.term.half + 6 + k * 8.1, k % 2 ? 285 : 271, 0, k % 2 ? -1 : 1, kind, TINTS[(k * 3) % TINTS.length])));
+    }
     // One beside the city's own helipad (your copter starts on the pad): a news one at a TV station's pad.
     const hp = w.data.helipad;
     if (hp) {

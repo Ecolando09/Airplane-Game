@@ -169,7 +169,7 @@ export function layout(site) {
   const tw = intl ? 23 : 18; // taxiway width
   const L = {
     a0, H, startA, edge, tw, intl,
-    taxiS: 95, laneS: 122, apron: [107, 190], standS: 165, noseS: 182,
+    taxiS: 95, laneS: 122, apron: [95 + tw / 2, 190], standS: 165, noseS: 182,
     term: { a: a0, half: T.termHalf, s0: 195, s1: 237, h: 8, roof: 10 },
     connA: startA, connB: a0 + H + 60,
     taxiA: [startA - tw / 2, site.rect.a1 - 30],
@@ -196,13 +196,16 @@ export function layout(site) {
   const P = L.paved;
   P.push([L.taxiA[0], L.taxiA[1], L.taxiS - tw / 2, L.taxiS + tw / 2, 'taxi']);
   for (const a of [L.connA, L.connB]) P.push([a - tw / 2, a + tw / 2, edge - 2, L.taxiS, 'taxi']);
+  // Widened corners ("fillets") where a jet turns: it can't turn tighter than about 23 m.
+  P.push([L.connA - tw / 2, L.connA + 34, L.taxiS - 36, L.taxiS + tw / 2, 'taxi']); // taxiway onto the connector
+  P.push([L.connA - tw / 2, L.connA + 44, edge - 2, edge + 34, 'taxi']); // connector onto the runway
+  P.push([L.connB - 34, L.connB + tw / 2, edge - 2, edge + 34, 'taxi']); // off the runway after landing
+  P.push([L.connB - 34, L.connB + tw / 2, L.taxiS - 36, L.taxiS + tw / 2, 'taxi']);
   P.push([a0 - H, a0 + H, L.apron[0], L.apron[1], 'apron']);
   P.push([Math.min(hangarEnd, a0 - H), a0 - H, L.apron[0], L.apron[1] - 2, 'apron']); // in front of the hangars
   P.push([L.taxiS, L.taxiS, 0, 0, 'none']);
   const padEnd = a0 + H + 90 + (T.pads - 1) * 40 + 18;
   P.push([a0 + H, padEnd, L.apron[0], 160, 'apron']); // to the helipads
-  P.push([a0 + H - 10, a0 + H + 10, L.taxiS + tw / 2, L.apron[0], 'taxi']); // apron to taxiway
-  P.push([a0 - H - 10, a0 - H + 10, L.taxiS + tw / 2, L.apron[0], 'taxi']);
   const th = L.term.half;
   P.push([a0 - th - 40, a0 + th + 40, 241, 262, 'road']); // the road past the doors
   P.push([a0 - th - 40, a0 - th - 28, 190, 241, 'road']); // (round the ends of the terminal)
@@ -419,6 +422,7 @@ export class Airport {
     this._buildSigns(P);
     this._buildClutter(P);
     this._buildBridges();
+    if (this.site.tier !== 'field') this._buildInterior();
     for (const k of ['solid', 'glass', 'glow']) {
       const m = P.mesh(k, this.mats[k]);
       if (m) this.group.add(m);
@@ -531,6 +535,10 @@ export class Airport {
   }
 
   /** Gate letters: A at a regional airport, B at a big one (just for fun). */
+  get side() {
+    return this.site.side;
+  }
+
   get gateLetter() {
     return this.L.intl ? 'B' : 'A';
   }
@@ -550,8 +558,6 @@ export class Airport {
     const s0 = T.s0;
     const s1 = T.s1;
     const H = T.h;
-    // Floor slab (just above the ground) and the low base of the glass wall.
-    P.box(a, (s0 + s1) / 2, 0, h * 2, s1 - s0, 0.12, 0xd8d4c8);
     // Road-side wall with two doorways (Departures at -30, Arrivals at +30): 5 m wide, 3 m high.
     const doors = [-30, 30].filter((d) => Math.abs(d) < h - 4);
     this.doors = doors.map((d) => ({ a: a + d, s: s1 - 0.5, name: d < 0 ? 'Departures' : 'Arrivals', open: 0 }));
@@ -579,7 +585,6 @@ export class Airport {
     P.box(a, s0 + 0.5, 0.8, h * 2, 0.3, H - 0.8, GLASS, 'glass');
     for (let u = -h; u <= h; u += 6) P.box(a + u, s0 + 0.5, 0.8, 0.3, 0.5, H - 0.8, LEGO.white);
     P.box(a, s0 + 0.5, H - 0.6, h * 2, 0.6, 0.6, LEGO.white);
-    this.wallAir = this.addBox(a, s0 + 0.5, h, 0.5, 0, H, { glass: true });
     // Road-side upper glass band over the wall.
     P.box(a, s1 + 0.05, 4, h * 2 - 2, 0.2, 3, GLASS, 'glass');
     // The roof: a white curved shell that overhangs both sides, on a slab (the collider: bottom 8, top 10).
@@ -634,6 +639,388 @@ export class Airport {
       m.rotation.y = rot;
       this.group.add(m);
     }
+  }
+
+  // ------------------------------------------------------------- terminal (inside)
+  // Laid out in the terminal's own frame: u along the building from its middle,
+  // v from the road-side wall (0) to the airfield-side wall (42). Floor at ground
+  // level (the robot never climbs). Every inner wall goes up to the roof.
+  tu(u) {
+    return this.L.term.a + u;
+  }
+
+  tv(v) {
+    return this.L.term.s1 - v;
+  }
+
+  /** Terminal coordinates { u, v } of world point (x, z). */
+  toTerm(x, z) {
+    const { a, s } = this.toLocal(x, z);
+    return { u: a - this.L.term.a, v: this.L.term.s1 - s };
+  }
+
+  /** A solid box in terminal coordinates (centre u, v; half sizes hu, hv). */
+  tBox(u, v, hu, hv, top, extra = {}) {
+    const { base = 0, ...rest } = extra;
+    return this.addBox(this.tu(u), this.tv(v), hu, hv, base, top, rest);
+  }
+
+  _buildInterior() {
+    const T = this.L.term;
+    const h = T.half;
+    const H = T.h;
+    const intl = this.L.intl;
+    const I = (this.inner = new Parts(this.site.side));
+    this.innerGroup = new THREE.Group();
+    this.group.add(this.innerGroup);
+    const ib = (u, v, y, lu, lv, hh, hex, list) => I.box(this.tu(u), this.tv(v), y, lu, lv, hh, hex, list);
+    const icyl = (u, v, y, r0, r1, hh, hex, seg) => I.cyl(this.tu(u), this.tv(v), y, r0, r1, hh, hex, seg);
+    const S = (this.stations = {});
+    // Floor slab, then tiles: lighter in the halls, a blue carpet at the gates.
+    I.box(T.a, (T.s0 + T.s1) / 2, 0, h * 2, T.s1 - T.s0, 0.12, 0xd8d4c8);
+    ib(0, 8, 0.13, h * 2 - 2, 16, 0.02, 0xe6e2d6);
+    ib(0, 29, 0.13, h * 2 - 2, 26, 0.02, 0xd6d9dc);
+    ib(0, 39, 0.15, h * 2 - 2, 5, 0.02, 0x5b7bb5);
+    // ---- security wall (v = 16), one 12 m opening at u -4 .. +8
+    const wv = 16;
+    const open0 = -4;
+    const open1 = 8;
+    ib((-h + open0) / 2, wv, 0, open0 + h, 1, H, 0xd8d4c8);
+    ib((open1 + h) / 2, wv, 0, h - open1, 1, H, 0xd8d4c8);
+    this.tBox((-h + open0) / 2, wv, (open0 + h) / 2, 0.5, H);
+    this.tBox((open1 + h) / 2, wv, (h - open1) / 2, 0.5, H);
+    ib((open0 + open1) / 2, wv, 3.2, open1 - open0, 1, H - 3.2, 0xd8d4c8); // a header over the opening (a robot can't get over it either)
+    this.tBox((open0 + open1) / 2, wv, (open1 - open0) / 2, 0.5, H, { bottom: 3.2 });
+    // A big sign over it.
+    ib(2, wv - 0.6, 3.6, 10, 0.2, 1.2, 0x1d3f73);
+    // ---- check-in hall (v 0 .. 16)
+    // Suitcase rack by the Departures door.
+    const du = -30;
+    ib(du - 7, 2.2, 0, 4, 1.2, 0.4, LEGO.darkGray);
+    const cases = [LEGO.red, LEGO.blue, LEGO.yellow, LEGO.green, LEGO.orange, LEGO.medAzure];
+    cases.forEach((c, k) => ib(du - 8.6 + (k % 3) * 1.1, 2.2, 0.4 + Math.floor(k / 3) * 0.9, 0.9, 0.6, 0.8, c));
+    this.tBox(du - 7, 2.2, 2, 0.6, 2.2);
+    S.rack = [{ u: du - 7, v: 3.6 }];
+    // Ticket kiosks (yellow) in a row.
+    S.kiosks = [];
+    const nk = intl ? 6 : 4;
+    for (let k = 0; k < nk; k++) {
+      const u = -22 + k * 4;
+      ib(u, 5.5, 0, 1, 0.8, 1.6, LEGO.yellow);
+      ib(u, 5.08, 1.0, 0.8, 0.05, 0.5, 0x22323f); // its screen
+      this.tBox(u, 5.5, 0.5, 0.4, 1.6);
+      S.kiosks.push({ u, v: 4.4 });
+    }
+    // Check-in desks with a scale and a bag belt behind each, against the security wall.
+    S.desks = [];
+    const nd = intl ? 10 : 6;
+    for (let k = 0; k < nd; k++) {
+      const u = open0 - 6 - k * 5.5 + (intl ? 0 : 0);
+      const uu = intl && k >= 5 ? open1 + 6 + (k - 5) * 5.5 : u;
+      if (Math.abs(uu) > h - 4) continue;
+      ib(uu, 12.4, 0, 3, 1.1, 1.1, LEGO.white);
+      ib(uu, 12.4, 1.1, 3.1, 1.2, 0.08, LEGO.blue);
+      ib(uu + 2, 12.4, 0, 0.9, 1, 0.45, LEGO.darkGray); // the scale
+      ib(uu, 14.8, 0, 3.2, 1.2, 0.7, 0x3b3e42); // bag belt to the flap in the wall
+      ib(uu, 15.45, 0.7, 1.4, 0.1, 0.9, LEGO.black); // the flap
+      this.tBox(uu, 13.6, 1.8, 2.3, 1.2);
+      S.desks.push({ u: uu + 2, v: 10.9 });
+    }
+    // Queue ropes in front of the desks (posts only block a little).
+    for (let u = -h + 6; u < open0 - 4; u += 3) icyl(u, 9.2, 0, 0.08, 0.08, 1, LEGO.lightGray, 6);
+    ib((-h + 6 + open0 - 4) / 2, 9.2, 0.9, open0 - 10 + h, 0.06, 0.06, LEGO.red);
+    // Luggage trolleys inside the door.
+    for (let k = 0; k < 4; k++) ib(du + 4 + k * 0.7, 2, 0, 0.6, 1.4, 0.9, LEGO.lightGray);
+    // ---- security (v 16 .. 24): two lanes through the opening, each with a pass gate, an x-ray belt and an arch
+    // [-4,-3] belt | [-3,0.5] lane 1 | [0.5,3.5] x-ray | [3.5,7] lane 2 | [7,8] belt
+    for (const [u0, u1] of [[-4, -3], [0.5, 3.5], [7, 8]]) {
+      const um = (u0 + u1) / 2;
+      ib(um, 20, 0, u1 - u0, 6, 0.9, 0x3b3e42);
+      this.tBox(um, 20, (u1 - u0) / 2, 3, 1.2);
+    }
+    ib(2, 20, 0.9, 2.4, 2, 1.4, 0xb9bfc4); // the x-ray tunnel
+    ib(2, 18.9, 2.3, 1.6, 0.1, 1, 0x22323f); // its screen (the silly x-ray picture is a sign)
+    this.lanes = [{ u0: -3, u1: 0.5 }, { u0: 3.5, u1: 7 }];
+    this.barriers = this.lanes.map((ln) => {
+      const um = (ln.u0 + ln.u1) / 2;
+      ib(ln.u0 - 0.1, 17.2, 0, 0.3, 0.5, 1.1, LEGO.lightGray);
+      return { c: this.tBox(um, 17.2, (ln.u1 - ln.u0) / 2, 0.15, 1.4, { gate: true }), u: um, v: 17.2 };
+    });
+    for (const ln of this.lanes) {
+      // Walk-through arch.
+      ib(ln.u0 + 0.15, 20.5, 0, 0.3, 0.6, 2.4, LEGO.lightGray);
+      ib(ln.u1 - 0.15, 20.5, 0, 0.3, 0.6, 2.4, LEGO.lightGray);
+      ib((ln.u0 + ln.u1) / 2, 20.5, 2.4, ln.u1 - ln.u0, 0.6, 0.3, LEGO.lightGray);
+    }
+    S.scan = this.lanes.map((ln) => ({ u: (ln.u0 + ln.u1) / 2, v: 16.2 }));
+    S.arch = this.lanes.map((ln) => ({ u: (ln.u0 + ln.u1) / 2, v: 20.5 }));
+    // A bench after it.
+    ib(13, 23.5, 0, 5, 0.8, 0.5, LEGO.reddishBrown);
+    this.tBox(13, 23.5, 2.5, 0.4, 0.6);
+    // ---- concourse (v 24 .. 42): seats, a café, a toy shop, a newsstand, plants
+    for (const v of [30, 34.5]) {
+      for (const [u0, u1] of [[-h + 10, -10], [14, h - 10]]) {
+        if (u1 - u0 < 4) continue;
+        ib((u0 + u1) / 2, v, 0, u1 - u0, 1, 0.5, LEGO.darkGray);
+        ib((u0 + u1) / 2, v + 0.4, 0.5, u1 - u0, 0.2, 0.6, LEGO.blue);
+        this.tBox((u0 + u1) / 2, v, (u1 - u0) / 2, 0.6, 1.1);
+      }
+    }
+    const shop = (u, w, color, label) => {
+      ib(u, 26.5, 0, w, 1.2, 1.1, color);
+      ib(u, 26.5, 1.1, w + 0.2, 1.4, 0.08, LEGO.white);
+      ib(u, 25.2, 3.5, w, 0.2, 1, color); // its sign board
+      this.tBox(u, 26.5, w / 2, 0.6, 1.2);
+      return { u, label };
+    };
+    this.shops = [shop(-h + 6, 7, LEGO.reddishBrown, 'CAFÉ'), shop(h - 6, 7, LEGO.red, 'TOYS'), shop(-h + 15, 5, LEGO.blue, 'NEWS')];
+    // Tiny planes in the toy shop window.
+    for (let k = 0; k < 4; k++) ib(h - 8.5 + k * 1.6, 26.5, 1.25, 1.2, 0.2, 0.15, [LEGO.yellow, LEGO.red, LEGO.blue, LEGO.white][k]);
+    for (const u of [-12, 12]) {
+      icyl(u, 25, 0, 0.5, 0.6, 0.8, LEGO.reddishBrown, 8);
+      I.add(new THREE.SphereGeometry(0.9, 8, 6).translate(this.tu(u) * this.side, 1.5, this.tv(25)), LEGO.green);
+      this.tBox(u, 25, 0.6, 0.6, 1.4);
+    }
+    // ---- gates on the airfield wall, in line with each stand's jet bridge
+    const s0 = T.s0;
+    this.gates = this.L.stands.map((st) => {
+      const u = st.a + 9 - T.a; // the jet bridge's rotunda
+      return { st, u, n: st.n, name: `${this.gateLetter}${st.n}` };
+    });
+    // The airfield wall, with a 3 m door at each gate (a door collider that opens), and a
+    // short corridor out to the jet bridge behind it.
+    const gaps = this.gates.map((g) => g.u).sort((p, q) => p - q);
+    let from = -h;
+    for (const gu of [...gaps, h + 1.5]) {
+      const to = gu - 1.5;
+      if (to > from) this.tBox((from + to) / 2, 41.5, (to - from) / 2, 0.5, H);
+      from = gu + 1.5;
+    }
+    for (const g of this.gates) {
+      g.door = this.tBox(g.u, 41.5, 1.5, 0.5, H, { gate: true });
+      this.tBox(g.u, 41.5, 1.5, 0.5, H, { bottom: 3, base: 3 });
+      ib(g.u, 41.5, 0, 3, 1.1, 3, 0x2f3a46); // the door (opens: hidden)
+      // Corridor out to the rotunda: side walls, an end, a roof.
+      const cv = 42 + 1.8;
+      for (const e of [-1, 1]) {
+        ib(g.u + e * 1.75, cv, 0, 0.5, 3.6, 3.2, 0xd8d4c8);
+        this.tBox(g.u + e * 1.75, cv, 0.25, 1.8, 3.2);
+      }
+      ib(g.u, cv, 3.2, 4, 3.6, 0.3, 0xd8d4c8);
+      this.tBox(g.u, cv + 1.9, 1.5, 0.15, 3.2);
+      this.tBox(g.u, cv, 1.8, 1.8, 3.6, { bottom: 3.2, base: 3.2 });
+      // Gate desk and sign.
+      ib(g.u - 4.5, 38.6, 0, 2, 0.9, 1.1, LEGO.white);
+      ib(g.u - 4.5, 38.6, 1.1, 2.1, 1, 0.08, LEGO.blue);
+      this.tBox(g.u - 4.5, 38.6, 1, 0.45, 1.2);
+      ib(g.u, 41, 3.4, 2.4, 0.2, 1, 0x1d3f73);
+      g.desk = { u: g.u - 4.5, v: 37.2 };
+      g.end = { u: g.u, v: 44.6 };
+    }
+    this.gateDoorMeshes = [];
+    S.gates = this.gates.map((g) => g.desk);
+    // Rooms for the camera (u0, u1, v0, v1): the check-in hall and the airside.
+    this.rooms = [
+      { u0: -h + 0.8, u1: h - 0.8, v0: 0.8, v1: wv - 0.8 },
+      { u0: -h + 0.8, u1: h - 0.8, v0: wv + 0.8, v1: 41.2 },
+    ];
+    this._buildSignsInside();
+    this._buildPeople();
+    // A bright ceiling with strip lights (the sky light makes downward faces look dark).
+    I.box(T.a, (T.s0 + T.s1) / 2, H - 0.12, h * 2 - 1, T.s1 - T.s0 - 1, 0.05, 0xe9e6dd, 'glow');
+    for (let v = 4; v < 42; v += 6) ib(0, v, H - 0.2, h * 2 - 6, 0.5, 0.06, 0xfffbe8, 'glow');
+    const solid = I.mesh('solid', (this.mats.inner ||= legoMaterial({ vertexColors: true })));
+    if (solid) this.innerGroup.add(solid);
+    const glow = I.mesh('glow', this.mats.glow);
+    if (glow) this.innerGroup.add(glow);
+    // The gate doors as their own meshes, so they can open.
+    for (const g of this.gates) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.9, 0.3), new THREE.MeshLambertMaterial({ color: 0x5d6d7e }));
+      m.position.set(this.tu(g.u) * this.side, 1.45, this.tv(41.5) - 0.6);
+      this.innerGroup.add(m);
+      g.mesh = m;
+    }
+    this.closeAll();
+  }
+
+  /** Signs inside: the departures boards, the security sign, shop names, gate numbers, the x-ray screen. */
+  _buildSignsInside() {
+    const cv = document.createElement('canvas');
+    cv.width = 1024;
+    cv.height = 512;
+    this.boardCanvas = cv;
+    this.boardTex = new THREE.CanvasTexture(cv);
+    this.boardTex.colorSpace = THREE.SRGBColorSpace;
+    this.drawBoard();
+    const mat = new THREE.MeshBasicMaterial({ map: this.boardTex });
+    const side = this.side;
+    const plane = (u, v, y, w, hgt, m, rot = 0) => {
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(w, hgt), m);
+      p.position.set(this.tu(u) * side, y, this.tv(v));
+      p.rotation.y = rot;
+      this.innerGroup.add(p);
+      return p;
+    };
+    // Boards: on the security wall facing the hall, and in the concourse facing the gates.
+    plane(-14, 15.4, 4.2, 6, 3, mat, 0);
+    plane(0, 41.0 - 0.2, 5.2, 6, 3, mat, 0);
+    const label = (txt, bg = '#1d3f73', fg = '#fff') => {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 512, 128);
+      g.fillStyle = fg;
+      g.font = 'bold 72px Arial, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(txt, 256, 68);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.MeshBasicMaterial({ map: t });
+    };
+    plane(2, 15.35, 4.2, 9.6, 1.1, label('🛂 SECURITY'), 0);
+    for (const sh of this.shops) plane(sh.u, 25.05, 4.0, 4, 1, label(sh.label, '#ffffff', '#1b2a34'), 0);
+    for (const g of this.gates) plane(g.u, 40.85, 3.9, 2.2, 0.9, label(`GATE ${g.name}`), 0);
+    this.xray = label('🦆', '#0d2236', '#9cf');
+    this.xrayFaces = ['🦆', '🍌', '✈️', '🍉', '🧸', '🦖'];
+    plane(2, 18.82, 2.8, 1.5, 0.9, this.xray, 0);
+  }
+
+  /** The departures board: made-up flights to the game's other cities (yours marked once you have a ticket). */
+  drawBoard(mine = null) {
+    const g = this.boardCanvas.getContext('2d');
+    g.fillStyle = '#10161f';
+    g.fillRect(0, 0, 1024, 512);
+    g.fillStyle = '#f2cd37';
+    g.font = 'bold 44px monospace';
+    g.fillText('DEPARTURES', 30, 56);
+    g.font = 'bold 34px monospace';
+    const cities = ['TOKYO', 'DENVER', 'HONG KONG', 'SINGAPORE', 'ST. LOUIS', 'SAN FRANCISCO', 'FORT COLLINS', 'SPARTANBURG', 'ASPEN'];
+    const rows = (this.flights ||= cities.slice(0, 7).map((c, k) => ({ no: `LS ${21 + k * 7}`, city: c, gate: this.gates?.[k % Math.max(1, this.gates.length)]?.name || 'A1', status: k % 3 ? 'ON TIME' : 'BOARDING' })));
+    rows.forEach((r, k) => {
+      const y = 116 + k * 54;
+      const me = mine && r.no === mine.no;
+      g.fillStyle = me ? '#2b5d2b' : k % 2 ? '#141c27' : '#10161f';
+      g.fillRect(16, y - 38, 992, 50);
+      g.fillStyle = me ? '#ffffff' : '#e8e8e8';
+      g.fillText(r.no.padEnd(8), 30, y);
+      g.fillText(r.city.slice(0, 13).padEnd(14), 210, y);
+      g.fillText((r.gate || '').padEnd(4), 560, y);
+      g.fillStyle = (me ? mine.status : r.status) === 'BOARDING' ? '#7CFC00' : '#f2cd37';
+      g.fillText(me ? mine.status : r.status, 700, y);
+    });
+    if (this.boardTex) this.boardTex.needsUpdate = true;
+  }
+
+  /** Minifigure-style passengers and staff (one instanced mesh for bodies, one for heads). */
+  _buildPeople() {
+    const T = this.L.term;
+    const n = this.light ? 8 : this.L.intl ? 40 : 20;
+    const body = mergeGeometries([
+      colour(new THREE.BoxGeometry(0.42, 0.55, 0.26).translate(0, 0.28, 0), 0x2a3550), // legs
+      colour(new THREE.BoxGeometry(0.5, 0.55, 0.3).translate(0, 0.83, 0), 0xffffff), // torso (takes the colour)
+      colour(new THREE.BoxGeometry(0.14, 0.45, 0.14).translate(-0.32, 0.85, 0), 0xffffff),
+      colour(new THREE.BoxGeometry(0.14, 0.45, 0.14).translate(0.32, 0.85, 0), 0xffffff),
+    ]);
+    body.computeVertexNormals();
+    const head = mergeGeometries([colour(new THREE.CylinderGeometry(0.17, 0.17, 0.3, 10).translate(0, 1.28, 0), LEGO.yellow), colour(new THREE.CylinderGeometry(0.19, 0.19, 0.1, 10).translate(0, 1.46, 0), LEGO.reddishBrown)]);
+    head.computeVertexNormals();
+    const mat = legoMaterial({ vertexColors: true });
+    const bodies = new THREE.InstancedMesh(body, mat, n);
+    const heads = new THREE.InstancedMesh(head, mat, n);
+    const COLS = [LEGO.red, LEGO.blue, LEGO.green, LEGO.yellow, LEGO.orange, LEGO.medAzure, LEGO.white, LEGO.darkRed];
+    let seed = 11;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const spots = [];
+    for (const d of this.stations.desks) spots.push({ u: d.u - 2, v: 14.1, face: Math.PI, staff: true }); // agents behind the desks
+    for (const g of this.gates) spots.push({ u: g.desk.u, v: 39.6, face: Math.PI, staff: true });
+    for (const b of this.barriers) spots.push({ u: b.u + 2.6, v: 19, face: -Math.PI / 2, staff: true }); // an officer by each lane
+    while (spots.length < n) {
+      const k = spots.length;
+      if (k % 3 === 0) spots.push({ u: -24 + rand() * 20, v: 8.2 + rand() * 0.6, face: 0 }); // queueing
+      else if (k % 3 === 1) spots.push({ u: (rand() < 0.5 ? -1 : 1) * (14 + rand() * (T.half - 26)), v: 30.8, face: 0, sit: true });
+      else spots.push({ u: (rand() - 0.5) * (T.half * 2 - 20), v: 27 + rand() * 10, face: rand() * 6 });
+    }
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const Yv = new THREE.Vector3(0, 1, 0);
+    this.people = spots.slice(0, n).map((sp, i) => {
+      const x = this.tu(sp.u) * this.side;
+      const z = this.tv(sp.v);
+      q.setFromAxisAngle(Yv, this.site.side > 0 ? sp.face : -sp.face);
+      m.compose(new THREE.Vector3(x, sp.sit ? 0.15 : 0, z), q, new THREE.Vector3(1, sp.sit ? 0.85 : 1, 1));
+      bodies.setMatrixAt(i, m);
+      heads.setMatrixAt(i, m);
+      bodies.setColorAt(i, new THREE.Color(sp.staff ? LEGO.blue : COLS[Math.floor(rand() * COLS.length)]));
+      return { ...sp, x, z, i };
+    });
+    this.peopleMeshes = [bodies, heads];
+    this._peopleM = m;
+    this.innerPeople = new THREE.Group();
+    this.innerPeople.add(bodies, heads);
+  }
+
+  /** Close the security barriers and the gate doors (a restart, or a new trip). */
+  closeAll() {
+    for (const b of this.barriers || []) b.c.dead = false;
+    for (const g of this.gates || []) {
+      g.door.dead = false;
+      if (g.mesh) g.mesh.visible = true;
+    }
+  }
+
+  openBarriers() {
+    for (const b of this.barriers || []) b.c.dead = true;
+  }
+
+  openGate(g) {
+    g.door.dead = true;
+    if (g.mesh) g.mesh.visible = false;
+  }
+
+  /** Is a position inside the terminal (under its roof, in the hall, the airside or a gate's corridor)? */
+  inside(p) {
+    if (!this.rooms) return false;
+    if (p.y > this.y + this.L.term.h) return false;
+    const { u, v } = this.toTerm(p.x, p.z);
+    const h = this.L.term.half;
+    if (u > -h && u < h && v > 0 && v < 42) return true;
+    return this.gates.some((g) => Math.abs(u - g.u) < 1.6 && v >= 42 && v < 45.6);
+  }
+
+  /** The room a position is in (for keeping the camera inside), or null. */
+  roomAt(p) {
+    if (!this.rooms) return null;
+    const { u, v } = this.toTerm(p.x, p.z);
+    return this.rooms.find((r) => u > r.u0 - 1 && u < r.u1 + 1 && v > r.v0 - 1 && v < r.v1 + 1) || this.rooms[1];
+  }
+
+  /** Clamp a camera position into the room the player is in, and under the ceiling. */
+  clampCamera(cam, player) {
+    const r = this.roomAt(player);
+    if (!r) return;
+    const t = this.toTerm(cam.x, cam.z);
+    const u = Math.min(r.u1, Math.max(r.u0, t.u));
+    const v = Math.min(r.v1, Math.max(r.v0, t.v));
+    const w = this.toWorld(this.tu(u), this.tv(v));
+    cam.x = w.x;
+    cam.z = w.z;
+    cam.y = Math.min(cam.y, this.y + this.L.term.h - 0.6);
+  }
+
+  /** World position (and floor height) of a station { u, v }. */
+  stationPos(st) {
+    const p = this.toWorld(this.tu(st.u), this.tv(st.v));
+    return { x: p.x, y: this.y, z: p.z };
+  }
+
+  /** The nearest door (Departures first), outside on the curb: for a friend teleporting in. */
+  doorOutside() {
+    const d = this.doors[0];
+    const p = this.toWorld(d.a, d.s + 6);
+    return { x: p.x, y: this.y, z: p.z };
   }
 
   // ------------------------------------------------------------- tower
@@ -924,6 +1311,12 @@ export class Airport {
     const f = this.focus;
     const local = f ? this.toLocal(f.x, f.z) : null;
     if (local && (local.a < this.site.rect.a0 - 600 || local.a > this.site.rect.a1 + 600 || local.s > this.site.rect.s1 + 600 || local.s < -600)) return;
+    if (this.innerGroup) {
+      const T = this.L.term;
+      const near = local && Math.abs(local.a - T.a) < T.half + 300 && local.s > T.s0 - 300 && local.s < T.s1 + 300;
+      this.innerGroup.visible = !!near;
+      if (near && this.innerPeople.parent !== this.innerGroup) this.innerGroup.add(this.innerPeople);
+    }
     const dt = this._t === undefined ? 0 : Math.min(0.1, t - this._t);
     this._t = t;
     this.sock.rotation.y = 0.6 + Math.sin(t * 0.7) * 0.25;

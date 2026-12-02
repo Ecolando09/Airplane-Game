@@ -43,8 +43,13 @@ try {
     const half = walk.size;
     key('BracketLeft');
     const quarter = walk.size;
+    const hudQ = document.getElementById('botHud').textContent;
     key('BracketLeft');
-    const out = { half, quarter, floor: walk.size, model: walk.plane.group.scale.x, hud: document.getElementById('botHud').textContent, msg: document.getElementById('message').textContent };
+    const mini = walk.size;
+    key('BracketLeft');
+    const out = { half, quarter, mini, floor: walk.size, model: walk.plane.group.scale.x, hud: hudQ, msg: document.getElementById('message').textContent };
+    walk.setSize(0.25);
+    rampage.power = 0.25;
     // A tiny robot only breaks small things.
     const w = g.world;
     const all = w.byId.filter((c) => c.t !== 'tree' && !c.dead && w.breakable(c) && !c.lm);
@@ -57,7 +62,7 @@ try {
     rampage.power = 1;
     return out;
   });
-  check('[ shrinks the robot below normal: 1/2x, then 1/4x, and no smaller', small.half === 0.5 && small.quarter === 0.25 && small.floor === 0.25 && small.model === 0.25, JSON.stringify(small));
+  check('[ shrinks the robot below normal: 1/2x, 1/4x, then Mini (1/8x), and no smaller', small.half === 0.5 && small.quarter === 0.25 && small.mini === 0.125 && small.floor === 0.125 && small.model === 0.125, JSON.stringify(small));
   check('... the HUD says ¼×', small.hud.includes('¼×'));
   check('a ¼× robot can still smash a small shed or house, but not a 40-75 m building', small.shed === true && small.mid === false);
 
@@ -99,7 +104,10 @@ try {
     const { walk } = g.bot();
     const run = (size) => {
       walk.setSize(size);
-      walk.place(new walk.pos.constructor(0, g.world.heightAt(0, 0), 0), 0, null);
+      const rw = g.world.runway; // (the runway: flat and clear, so nothing slows either robot)
+      const x = rw.x - rw.fx * (rw.length / 2 - 300);
+      const z = rw.z - rw.fz * (rw.length / 2 - 300);
+      walk.place(new walk.pos.constructor(x, g.world.heightAt(x, z), z), Math.atan2(rw.fx, rw.fz) + Math.PI, null);
       walk.onGround = true;
       for (let i = 0; i < 90; i++) walk.update(1 / 60, { pitch: 1, roll: 0, yaw: 0, brake: false, run: false });
       return walk.speed;

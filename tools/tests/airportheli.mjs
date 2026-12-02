@@ -79,7 +79,7 @@ try {
 
   // A friend in a room sees the helicopter's shape.
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-  const relay = spawn('node', ['server/relay.js'], { cwd: root, stdio: 'ignore', env: { ...process.env, STATE_DIR: mkdtempSync(path.join(tmpdir(), 'relay-')) } });
+  const relay = spawn('node', ['server/relay.js'], { cwd: root, stdio: 'ignore', env: { ...process.env, PORT: process.env.RELAY_PORT || '8787', STATE_DIR: mkdtempSync(path.join(tmpdir(), 'relay-')) } });
   await page.goto('about:blank'); // (Denver's big map off the machine first)
   await new Promise((res) => setTimeout(res, 2000)); // (the relay starting up)
   const a = await browser.newPage({ viewport: { width: 700, height: 440 } });

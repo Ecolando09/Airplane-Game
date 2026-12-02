@@ -588,6 +588,7 @@ try {
       g.start(true);
       const sp = g.squid.squids[0].spot;
       g.flight.pos.set(sp.x - 150, sp.y + 60, sp.z);
+      g.camera.position.set(sp.x - 150, sp.y + 60, sp.z); // (the squid is drawn near the camera; SF's bigger map starts farther from it)
       g.simStep(1 / 30, { pitch: 0, roll: 0, yaw: 0, throttle: 0 });
       return g.squid.squids[0].model?.segs;
     });

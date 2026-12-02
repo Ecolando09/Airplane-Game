@@ -9,6 +9,7 @@ A browser flying game over Spartanburg, SC and Fort Collins, CO, built from real
 - **Real city layout.** Roads, rail, rivers, parks and ~45,000 building footprints come from OpenStreetMap (via Overture Maps), on real terrain elevation.
 - **Lego style.** Studded baseplate ground, brick buildings with windows, gable roofs, Lego trees, brick clouds and Lego cars driving the real streets.
 - **Airports.** Take off from each city's main airline airport, or start in the air over downtown: Greenville-Spartanburg (GSP), Denver International (DIA), Northern Colorado Regional (Fort Collins), Aspen/Pitkin County (for Carbondale), St. Louis Lambert, San Francisco International (SFO), Tokyo Haneda, Singapore Changi and Hong Kong International (Chek Lap Kok).
+- **At the airport.** A terminal, tower, hangars, jets at the gates and helicopters on the pads. As the robot, go Mini at the doors, walk in, take a suitcase, get a ticket, check the bag, go through security and board at your gate; then push back, taxi to the runway following the green arrows, wait for the tower and take off in the Lego Sky Air jet. Parked helicopters fly with the copter's controls.
 - **Map pins.** 2225 Pineview Cir, the Denny's building and Lake Craig at Croft State Park have tall beacons and show on the street map in the corner.
 - **Landmarks.** Morgan Square, Wofford, Converse, USC Upstate, Duncan Park, Drayton Mills, Cleveland Park and more are labeled.
 

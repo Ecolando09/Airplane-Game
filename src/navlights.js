@@ -7,6 +7,12 @@ import { glowTexture } from './nightlights.js';
 // They are always on (as on a real aircraft) but small by day and bright at night.
 
 const SPECS = {
+  // The airliner (plan 10): wingtips at x = +-15, tail cone, beacons top and belly, landing lights in the wing roots.
+  airliner: {
+    left: [-15, 0.2, 5.6], right: [15, 0.2, 5.6], tail: [0, 1.4, 18.8],
+    beacons: [[0, 2.1, -2], [0, -1.95, 0]], strobes: [[-15, 0.2, 6.2], [15, 0.2, 6.2]],
+    landing: [[-2.2, -1.2, -1], [2.2, -1.2, -1]],
+  },
   // The bush plane: nose toward -Z, wings at y 1.62, tips at x = +-6.95.
   plane: {
     left: [-6.95, 1.62, -2.2], right: [6.95, 1.62, -2.2], tail: [0, 2.8, 6.75],

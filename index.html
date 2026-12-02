@@ -73,6 +73,9 @@
         <button id="emSirenBtn" class="small-btn">📢 Siren<kbd>U</kbd></button>
         <button id="emSongBtn" class="small-btn" hidden>🎶 Song<kbd>J</kbd></button>
       </div>
+      <div id="tripStrip" hidden></div>
+      <div id="airOps" hidden></div>
+      <div id="fade"></div>
       <button id="driveBtn" class="big go" hidden><span id="driveVerb">🚗 DRIVE</span> <span id="driveName">the car</span><kbd>V</kbd></button>
       <div id="coach" hidden><span id="coachText"></span><small><span id="coachStep"></span><button id="coachSkip">Skip this step</button><button id="coachEnd">End lesson</button></small></div>
       <button id="pottyBtn" class="big" hidden><span class="poo">💩</span><span id="pottyText">Potty time!</span></button>
@@ -172,6 +175,7 @@
             <button data-v="jet"><b>🛫 Passenger Shuttle</b><span>Fast · hover mode (B)</span></button>
             <button data-v="bat"><b>🦇 Batmobile</b><span>Car · flying car · robot</span></button>
             <button data-v="balloon"><b>🎈 Hot Air Balloon</b><span>Float up · drift with the wind</span></button>
+            <button data-v="airliner" hidden><b>🛬 Lego Sky Air jet</b><span>The airliner you flew from a gate</span></button>
           </div>
           <div class="paints" id="paints" role="group" aria-label="Paint job"></div>
         </section>

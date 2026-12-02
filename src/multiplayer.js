@@ -114,11 +114,11 @@ export class Multiplayer {
     }
     const changed = p.name !== m.name || p.city !== m.city;
     Object.assign(p, {
-      name: String(m.name || 'Pilot').slice(0, 16), city: m.city, vehicle: ['heli', 'jet', 'bat', 'balloon'].includes(m.vehicle) ? m.vehicle : 'plane', form: m.form === 'fly' ? 'fly' : 'car', // (the Batmobile: car or flying car)
+      name: String(m.name || 'Pilot').slice(0, 16), city: m.city, vehicle: ['heli', 'jet', 'bat', 'balloon', 'airliner'].includes(m.vehicle) ? m.vehicle : 'plane', form: m.form === 'fly' ? 'fly' : 'car', // (the Batmobile: car or flying car)
       speed: +m.speed || 0, turbo: +m.turbo || 1, floats: !!m.floats, crashed: !!m.crashed, seen: performance.now(),
       cash: Number.isFinite(m.cash) ? m.cash : null, // Beer Run money, while they're on a shift
       bot: !!m.bot, // walking around as a robot
-      size: Math.min(8, Math.max(0.25, +m.size || 1)), // grown (or shrunk) robot
+      size: Math.min(8, Math.max(0.125, +m.size || 1)), // grown (or shrunk) robot
       ride: m.ride && typeof m.ride.kind === 'string' ? { kind: m.ride.kind.slice(0, 16), tint: +m.ride.tint || 0, scale: Math.min(4, Math.max(0.25, +m.ride.scale || 1)), lift: Math.min(10, Math.max(0, +m.ride.lift || 0)), em: (+m.ride.em || 0) & 15 } : null,
       sit: !!m.sit, // on the toilet
       paint: typeof m.paint === 'string' ? m.paint.slice(0, 16) : 'classic', // their paint job
@@ -184,7 +184,7 @@ export class Multiplayer {
         qx: +g.quaternion.x.toFixed(4), qy: +g.quaternion.y.toFixed(4), qz: +g.quaternion.z.toFixed(4), qw: +g.quaternion.w.toFixed(4),
         speed: +me.speed.toFixed(1), turbo: me.turbo, floats: me.floats, crashed: me.crashed,
         ...(me.bot ? { bot: true } : {}),
-        ...(me.size > 1 ? { size: me.size } : {}),
+        ...(me.size !== 1 ? { size: me.size } : {}), // (a shrunk one too: a Mini robot in the airport)
         ...(me.ride ? { ride: me.ride } : {}),
         ...(me.sit ? { sit: true } : {}),
         ...(me.form ? { form: me.form } : {}),

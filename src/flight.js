@@ -10,6 +10,8 @@ const MAX_BANK = THREE.MathUtils.degToRad(60);
 const BARREL_RATE = (Math.PI * 2) / 1.1; // a barrel roll takes 1.1 s
 const MAX_PITCH = THREE.MathUtils.degToRad(35);
 const G = 9.81;
+// Every model flies with these unless it carries its own `tune` (the airliner does).
+const DEFAULTS = { thrust: THRUST, drag: DRAG, stall: STALL, liftRamp: LIFT_RAMP, rotate: ROTATE, maxBank: MAX_BANK, maxPitch: MAX_PITCH, rate: 1, steer: 0.6, brake: 8 };
 
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
@@ -19,6 +21,7 @@ export class Flight {
   constructor(world, plane) {
     this.world = world;
     this.plane = plane;
+    this.T = { ...DEFAULTS, ...(plane.tune || {}) };
     this.pos = new THREE.Vector3();
     this.quat = new THREE.Quaternion();
     this.vel = new THREE.Vector3();
@@ -90,7 +93,7 @@ export class Flight {
 
   /** Start a barrel roll (dir +1 right, -1 left) if flying fast enough. Returns true if it started. */
   barrelRoll(dir) {
-    if (this.crashed || this.onGround || this.barrel || this.speed < STALL + 8) return false;
+    if (this.T.noBarrel || this.crashed || this.onGround || this.barrel || this.speed < this.T.stall + 8) return false;
     const agl = this.pos.y - this.plane.gearHeight - this.world.heightAt(this.pos.x, this.pos.z);
     if (agl < 25) return false; // not this close to the ground
     this.barrel = { dir, left: Math.PI * 2, up0: this.up.clone() }; // up0: the camera keeps this tilt meanwhile
@@ -115,25 +118,26 @@ export class Flight {
     // ---- rotation
     // The stick commands a climb/dive angle (up to 35°); centered stick flies level.
     const pitch = Math.asin(THREE.MathUtils.clamp(fwd.y, -1, 1));
-    let targetPitch = c.pitch * MAX_PITCH;
+    const T = this.T;
+    let targetPitch = c.pitch * T.maxPitch;
     const aglNow = this.pos.y - this.plane.gearHeight - this.world.heightAt(this.pos.x, this.pos.z);
     if (!this.onGround) {
-      const lift = THREE.MathUtils.clamp((this.speed - STALL) / LIFT_RAMP, 0, 1);
+      const lift = THREE.MathUtils.clamp((this.speed - T.stall) / T.liftRamp, 0, 1);
       if (lift < 1) targetPitch = Math.min(targetPitch, -0.15 * (1 - lift)); // stall: nose drops
       // Auto-flare: just above the ground the nose comes up for a gentle touchdown.
       if (aglNow < 18) targetPitch = Math.max(targetPitch, -0.07 + (18 - aglNow) * 0.005);
     }
-    let pitchRate = THREE.MathUtils.clamp((targetPitch - pitch) * 2.2, -1.1, 1.1) * auth;
+    let pitchRate = THREE.MathUtils.clamp((targetPitch - pitch) * 2.2, -1.1 * T.rate, 1.1 * T.rate) * auth;
     // The stick commands a bank angle (up to 60°); centered stick levels the wings.
     const bank = Math.asin(THREE.MathUtils.clamp(right.y, -1, 1)); // + = right wing up (left bank)
-    const targetBank = -c.roll * MAX_BANK;
-    let rollRate = THREE.MathUtils.clamp((targetBank - bank) * 3, -1.6, 1.6) * auth;
+    const targetBank = -c.roll * T.maxBank;
+    let rollRate = THREE.MathUtils.clamp((targetBank - bank) * 3, -1.6 * T.rate, 1.6 * T.rate) * auth;
     let yawRate = -c.yaw * 0.45 * auth;
 
     if (this.onGround) {
       rollRate = 0;
-      yawRate = -(c.yaw + c.roll) * 0.6 * Math.min(1, this.speed / 8); // nose-wheel steering
-      if (this.speed < ROTATE * 0.85) pitchRate = Math.min(pitchRate, 0);
+      yawRate = -(c.yaw + c.roll) * T.steer * Math.min(1, this.speed / 8); // nose-wheel steering
+      if (this.speed < T.rotate * 0.85) pitchRate = Math.min(pitchRate, 0);
     }
     // A barrel roll: one full turn around the nose at a steady rate, nose held
     // where it was, then back to the bank it started from.
@@ -166,13 +170,14 @@ export class Flight {
     // Turbo (T2X / T3X) multiplies top speed: thrust scales with the square of the
     // factor, so the plane settles at 2x or 3x its normal cruise. Eased in and out.
     this.turboNow += (this.turbo - this.turboNow) * (1 - Math.exp(-dt * 1.5));
-    let accel = this.throttle * THRUST * (this.plane.thrustMul || 1) * this.turboNow * this.turboNow - DRAG * this.speed * this.speed - G * f.y;
-    if (this.onGround) accel -= input.brake ? 8 : 0.4;
+    let accel = this.throttle * T.thrust * (this.plane.thrustMul || 1) * this.turboNow * this.turboNow - T.drag * this.speed * this.speed - G * f.y;
+    this.braking = !!input.brake;
+    if (this.onGround) accel -= input.brake ? T.brake : 0.4;
     if (this.floats) accel -= 0.002 * this.speed * this.speed; // floats add drag
     this.speed = Math.max(0, this.speed + accel * dt);
 
     // ---- velocity: along the nose, plus sink when slow
-    const lift = THREE.MathUtils.clamp((this.speed - STALL) / LIFT_RAMP, 0, 1);
+    const lift = THREE.MathUtils.clamp((this.speed - T.stall) / T.liftRamp, 0, 1);
     this.vel.copy(f).multiplyScalar(this.speed);
     if (!this.onGround) this.vel.y -= (1 - lift) * 8;
 
@@ -225,8 +230,13 @@ export class Flight {
     if (this.onGround && this.onWater) {
       this.speed = Math.max(0, this.speed - 3 * dt); // water drag
     } else if (this.onGround && this.speed > 15 && !(this.world.isOnPavement || this.world.isOnRunway).call(this.world, this.pos.x, this.pos.z)) {
-      // Rough grass slows you down.
-      this.speed = Math.max(0, this.speed - 6 * dt);
+      // Rough grass slows you down (an airliner to a crawl: it's far too heavy for grass).
+      this.speed = Math.max(0, this.speed - (T.slowGrass ? 14 : 6) * dt);
+      this.onGrass = true;
+    } else this.onGrass = false;
+    if (T.slowGrass && this.onGround && this.speed > 4 && !this.onWater && !(this.world.isOnPavement || this.world.isOnRunway).call(this.world, this.pos.x, this.pos.z)) {
+      this.speed = Math.max(4, this.speed - 10 * dt);
+      this.onGrass = true;
     }
 
     if (this.world.hitsObstacle(this.pos, this.plane.radius * 0.5)) {

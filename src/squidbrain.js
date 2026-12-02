@@ -52,7 +52,7 @@ export const SQUID = {
   BODY_R: 16, // a hit within this of the mantle counts
   ARM_R: 42, // ... or within this while its arms are up
   // Damage: punches by robot size (¼ ½ 1 2 4 8), the rest flat.
-  PUNCH: { 0.25: 1, 0.5: 1, 1: 1, 2: 2, 4: 3, 8: 3 },
+  PUNCH: { 0.125: 1, 0.25: 1, 0.5: 1, 1: 1, 2: 2, 4: 3, 8: 3 },
   CAR: 2,
   MELON: 2,
   STOMP: 3,
@@ -271,7 +271,7 @@ export const punchDamage = (size) => SQUID.PUNCH[size] ?? (size >= 4 ? 3 : size 
 export const bossHealth = (players = 0) => (players ? SQUID.BOSS.HEALTH_BASE + SQUID.BOSS.HEALTH_PER * players : SQUID.BOSS.HEALTH_SOLO);
 
 /** Squid Hunt points for a hit (punch points by robot size), freeing a friend, or the final blow. */
-export const HUNT_POINTS = { melon: 2, punch: { 0.25: 1, 0.5: 1, 1: 1, 2: 2, 4: 3, 8: 3 }, car: 3, stomp: 4, free: 5, final: 10, lost: -3, bonus: 10 };
+export const HUNT_POINTS = { melon: 2, punch: { 0.125: 1, 0.25: 1, 0.5: 1, 1: 1, 2: 2, 4: 3, 8: 3 }, car: 3, stomp: 4, free: 5, final: 10, lost: -3, bonus: 10 };
 export function huntPoints(kind, size = 1) {
   if (kind === 'punch') return HUNT_POINTS.punch[size] ?? 1;
   return HUNT_POINTS[kind] ?? 0;

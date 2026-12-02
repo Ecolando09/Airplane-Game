@@ -342,6 +342,57 @@ export function otherModel(kind, style, opts = {}) {
     for (const s of [-1, 1]) P.push(box(0.45, 0.25, 0.08, HEAD, s * 1.0, 1.05, -5.06), box(0.3, 0.5, 0.08, TAIL, s * 1.2, 1.2, 5.02));
     if (!real) P.push(...studs(3, 3, 0.8, 3.1, 0, -3.65, red));
     wheelsAt([[-1.3, -3.6], [1.3, -3.6], [-1.3, 2.4], [1.3, 2.4], [-1.3, 3.9], [1.3, 3.9]], 0.7);
+  } else if (kind === 'airliner' || kind.startsWith('jetliner')) {
+    // The airliner waiting at a gate (one piece; the one you fly is airliner.js). 34 m long,
+    // faces -Z, wheels on y = 0. A white body; the tail and stripe in the airline's colour.
+    const WHITE = { airliner: 0x1d6fd8, jetliner: LEGO.red, jetliner2: LEGO.green, jetliner3: LEGO.orange }[kind] ?? 0x1d6fd8; // (the tail colour, below)
+    const seg = real ? 16 : 10;
+    const y = 3.2;
+    P.push(colour(new THREE.CylinderGeometry(1.95, 1.95, 24, seg).rotateX(Math.PI / 2).translate(0, y, -1), LEGO.white));
+    P.push(colour(new THREE.SphereGeometry(1.95, seg, seg, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(-Math.PI / 2).scale(1, 0.95, 2.1).translate(0, y - 0.05, -13), LEGO.white));
+    P.push(colour(new THREE.CylinderGeometry(1.95, 0.45, 8, seg).rotateX(Math.PI / 2).translate(0, y + 0.55, 15), LEGO.white));
+    P.push(box(3.96, 0.3, 26, WHITE, 0, y - 0.55, -1.5), box(2.6, 0.55, 1.2, GLASS, 0, y + 0.75, -14.4));
+    for (const sx of [-1, 1]) P.push(box(0.05, 0.38, 21, GLASS, sx * 1.95, y + 0.45, -1.5));
+    for (const sx of [-1, 1]) {
+      const sh = new THREE.Shape();
+      const pts = [[0, -3.2], [15, 3.8], [15, 5.2], [0, 3.4]].map(([x, z]) => [x * sx, z]);
+      (sx < 0 ? pts.reverse() : pts).forEach(([x, z], i) => (i ? sh.lineTo(x, z) : sh.moveTo(x, z))); // (mirrored outline, not mirrored geometry)
+      sh.closePath();
+      const g = new THREE.ExtrudeGeometry(sh, { depth: 0.32, bevelEnabled: false }).rotateX(Math.PI / 2);
+      P.push(colour(g.translate(0, y - 0.9, 1), LEGO.white), box(0.2, 1.6, 1.2, WHITE, sx * 15, y - 0.1, 5.4));
+      P.push(colour(new THREE.CylinderGeometry(1.05, 0.85, 4.2, seg).rotateX(Math.PI / 2).translate(sx * 5.6, y - 1.85, -0.6), LEGO.lightGray));
+      P.push(colour(new THREE.CylinderGeometry(1.08, 1.08, 0.5, seg).rotateX(Math.PI / 2).translate(sx * 5.6, y - 1.85, -2.6), WHITE));
+      P.push(box(5.8, 0.22, 2.4, LEGO.white, sx * 3.4, y + 0.9, 15.6));
+    }
+    const fin = new THREE.Shape();
+    fin.moveTo(0, 0);
+    fin.lineTo(4.6, 0);
+    fin.lineTo(5.6, 6.2);
+    fin.lineTo(3.8, 6.2);
+    fin.closePath();
+    P.push(colour(new THREE.ExtrudeGeometry(fin, { depth: 0.35, bevelEnabled: false }).rotateY(-Math.PI / 2).translate(0.17, y + 1.2, 12.6), WHITE));
+    for (const [x, z] of [[0, -11.5], [-2.6, 1.6], [2.6, 1.6]]) {
+      P.push(cylY(0.16, y - 1.9, LEGO.lightGray, x, (y - 1.9) / 2 + 0.6, z, 8));
+      for (const dx of [-0.25, 0.25]) P.push(wheelGeometry(0.42, style).translate(x + dx, 0.42, z));
+    }
+  } else if (kind === 'tug') {
+    // Baggage tug: a low yellow cart with a seat and a roof.
+    P.push(box(1.6, 0.8, 2.6, LEGO.yellow, 0, 0.75, 0), box(1.5, 0.12, 1.2, LEGO.yellow, 0, 2.2, 0.5));
+    for (const [x, z] of [[-0.7, 0], [0.7, 0], [-0.7, 1], [0.7, 1]]) P.push(box(0.08, 1.1, 0.08, DARK, x, 1.65, z));
+    P.push(box(0.8, 0.5, 0.6, DARK, 0, 1.4, 0.6));
+    wheelsAt([[-0.75, -0.8], [0.75, -0.8], [-0.75, 0.9], [0.75, 0.9]], 0.38);
+  } else if (kind === 'pushback') {
+    // Pushback tractor: long, low and heavy, with a cab to one side and a tow bar.
+    P.push(box(2.8, 1.1, 5.2, LEGO.yellow, 0, 0.95, 0), box(1.0, 1.0, 1.4, LEGO.yellow, -0.85, 1.95, 1.2), box(0.95, 0.6, 1.3, GLASS, -0.85, 2.0, 1.2));
+    P.push(box(0.3, 0.3, 2.4, DARK, 0, 0.6, -3.6));
+    if (!real) P.push(...studs(3, 4, 0.8, 1.5, 0, -0.6, LEGO.yellow));
+    wheelsAt([[-1.3, -1.6], [1.3, -1.6], [-1.3, 1.6], [1.3, 1.6]], 0.6);
+  } else if (kind === 'stairs') {
+    // Stairs truck: a white truck with a flight of steps on its back.
+    P.push(box(2.3, 1.6, 2.2, LEGO.white, 0, 1.4, -2.6), box(2.2, 0.7, 0.06, GLASS, 0, 1.8, -3.72), box(2.3, 0.4, 6.4, DARK, 0, 0.75, 0));
+    for (let k = 0; k < 8; k++) P.push(box(1.4, 0.15, 0.55, LEGO.lightGray, 0, 1.1 + k * 0.42, 2.8 - k * 0.5));
+    for (const sx of [-1, 1]) P.push(colour(new THREE.BoxGeometry(0.08, 0.08, 5).rotateX(0.7).translate(sx * 0.72, 3.0, 1.0), LEGO.yellow));
+    wheelsAt([[-1.05, -2.4], [1.05, -2.4], [-1.05, 2.0], [1.05, 2.0]], 0.5);
   } else if (kind === 'heli' || kind === 'medheli' || kind === 'newsheli') {
     // A plain civil helicopter (plan 10 part B): pod body with a glass bubble nose, a tail
     // boom with a fin and tail rotor, two skids and a two-blade rotor. About 11 m long.
