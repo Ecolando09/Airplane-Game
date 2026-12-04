@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Latlas Play · Lego Sky</title>
-    <meta name="description" content="Lego Sky: a brick-built flight sim over 9 real cities. Free in your browser." />
+    <title>Latlas Play</title>
+    <meta name="description" content="Latlas Play: Lego Sky and Zepplins. Free games in your browser." />
     <meta name="theme-color" content="#0A0B0E" />
-    <meta property="og:title" content="Latlas Play · Lego Sky" />
-    <meta property="og:description" content="A brick-built flight sim over 9 real cities. Free in your browser." />
-    <meta property="og:image" content="images/legoplane.jpg" />
+    <meta property="og:title" content="Latlas Play" />
+    <meta property="og:description" content="Latlas Play: Lego Sky and Zepplins. Free games in your browser." />
+    <meta property="og:image" content="images/shot-night.jpg" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0B0E'/%3E%3Crect x='5' y='12' width='22' height='13' rx='2' fill='%2300FF9D'/%3E%3Crect x='8' y='7' width='6' height='5' rx='1' fill='%2300FF9D'/%3E%3Crect x='18' y='7' width='6' height='5' rx='1' fill='%2300FF9D'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,9 +16,9 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <!-- ============ 1. Sticky navigation (turns to blurred glass on scroll) ============ -->
+    <!-- ============ Sticky navigation (turns to blurred glass on scroll) ============ -->
     <header class="nav" id="nav">
-      <a class="brand" href="#home" aria-label="Latlas Play, home">
+      <a class="brand" href="./" aria-label="Latlas Play, all games">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="12" width="26" height="15" rx="2" /><rect x="7" y="6" width="7" height="6" rx="1" /><rect x="18" y="6" width="7" height="6" rx="1" /></svg>
         <span>LATLAS<b>//</b>PLAY</span>
       </a>
@@ -26,102 +26,41 @@
         <span></span><span></span><span></span>
       </button>
       <nav class="nav-links" id="navLinks" aria-label="Sections">
-        <a href="#home">Home</a>
-        <a href="#features">Features</a>
-        <a href="#how">How to play</a>
-        <a href="#media">Trailer</a>
-        <a href="#download">Download</a>
-        <a href="#more">More games</a>
+        <a href="lego-sky.html">Lego Sky</a>
+        <a href="zepplins.html">Zepplins</a>
+        <a href="#how">How it works</a>
       </nav>
-      <a class="btn btn-neon nav-cta" href="legoplane/">Play now</a>
+
     </header>
 
     <main>
-      <!-- ============ 2. Hero: copy on the left, floating game preview on the right ============ -->
-      <section class="hero" id="home">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="dot"></span>Lego Sky · out now</p>
-          <h1>Fly it.<br />Smash it.<br /><em>Land it.</em></h1>
-          <p class="sub">A brick-built flight sim over 9 real cities. Free in your browser.</p>
-          <ul class="badges" aria-label="Platforms">
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M8 20h8M12 16v4" /></svg>PC</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></svg>Android</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3" /><path d="M7 10.5v3M5.5 12h3" /><circle cx="16.5" cy="12" r="1.2" /></svg>PSG1</li>
-          </ul>
-          <div class="cta-row">
-            <a class="btn btn-neon btn-lg" href="legoplane/">Play now</a>
-            <button class="btn btn-ghost btn-lg" type="button" data-open-media="0">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M10 8.5v7l6-3.5z" class="fill" /></svg>
-              Watch
-            </button>
-          </div>
-        </div>
-
-        <div class="hero-stage" id="stage">
-          <canvas class="particles" id="particles" aria-hidden="true"></canvas>
-          <div class="device" id="device">
-            <div class="screen">
-              <img class="on" src="images/shot-night.jpg" alt="The bush plane over Hong Kong at night, windows lit" width="1280" height="720" />
-              <img src="images/shot-robot.jpg" alt="" width="1280" height="720" loading="lazy" />
-              <img src="images/shot-city.jpg" alt="" width="1280" height="720" loading="lazy" />
-            </div>
-            <span class="tag tag-a">9 cities</span>
-            <span class="tag tag-b">Robot mode</span>
-            <span class="tag tag-c">Multiplayer</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ 3. Features: bento grid ============ -->
-      <section class="section" id="features">
-        <header class="section-head">
-          <p class="kicker">01 // Features</p>
-          <h2>What's inside</h2>
+      <!-- ============ Pick a game: one button per game, side by side ============ -->
+      <section class="picker" id="home">
+        <header class="picker-head">
+          <p class="eyebrow"><span class="dot"></span>Latlas Play</p>
+          <h1>Pick a <em>game.</em></h1>
+          <p class="sub">Free in your browser. No sign-up.</p>
         </header>
-        <div class="bento">
-          <article class="card wide has-bg" style="--shot: url('images/shot-city.jpg')">
-            <h3>9 real cities</h3>
-            <p>Spartanburg to Tokyo. Real streets, real hills.</p>
-          </article>
-          <article class="card">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="7" rx="1.5" /><path d="M9 6.5h.01M15 6.5h.01M5 21v-6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6M9 21v-4M15 21v-4" /></svg>
-            <h3>Robot mode</h3>
-            <p>Transform. Smash. Throw cars.</p>
-          </article>
-          <article class="card">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /></svg>
-            <h3>3 games</h3>
-            <p>Ring Race · Rampage · Beer Run</p>
-          </article>
-          <article class="card">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="9" r="3" /><circle cx="17" cy="10" r="2.5" /><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14 20a4 4 0 0 1 7.5-2" /></svg>
-            <h3>Fly together</h3>
-            <p>Rooms, races and tag.</p>
-          </article>
-          <article class="card">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5" /></svg>
-            <h3>3 looks</h3>
-            <p>Lego · Satellite · Google 3D</p>
-          </article>
-          <article class="card">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="4" /><path d="M7 11v3M5.5 12.5h3M15.5 11.5h.01M18 13.5h.01" /></svg>
-            <h3>Any controls</h3>
-            <p>Keys · gamepad · phone tilt</p>
-          </article>
-          <article class="card wide accent">
-            <div>
-              <h3>Free. No sign-up.</h3>
-              <p>Click and you're flying.</p>
-            </div>
-            <a class="btn btn-neon" href="legoplane/">Play now</a>
-          </article>
+        <div class="picks">
+          <a class="pick" href="lego-sky.html" style="--shot: url('images/shot-night.jpg')">
+            <span class="pick-tag">Out now</span>
+            <span class="pick-name">Lego Sky</span>
+            <span class="pick-line">A brick-built flight sim over 9 real cities.</span>
+            <span class="pick-go">See the game <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></span>
+          </a>
+          <a class="pick" href="zepplins.html" style="--shot: url('images/zepplins.jpg')">
+            <span class="pick-tag">In the works</span>
+            <span class="pick-name">Zepplins</span>
+            <span class="pick-line">Captain an airship across a 1900s atlas globe.</span>
+            <span class="pick-go">See the game <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></span>
+          </a>
         </div>
       </section>
 
-      <!-- ============ 3b. How it works / how to play (tabs: Lego Sky, Zepplins) ============ -->
+      <!-- ============ How it works (for every game) ============ -->
       <section class="section" id="how">
         <header class="section-head">
-          <p class="kicker">02 // How to play</p>
+          <p class="kicker">// How it works</p>
           <h2>How it works</h2>
         </header>
 
@@ -144,185 +83,9 @@
           <li class="card step">
             <span class="num">4</span>
             <h3>Want an app?</h3>
-            <p>Android and PSG1 apps are under <a href="#download">Download</a>. Nothing is lost by playing in the browser.</p>
+            <p>Each game has its Android and PSG1 apps on its own page. Nothing is lost by playing in the browser.</p>
           </li>
         </ol>
-
-        <div class="howto-tabs" role="tablist" aria-label="Pick a game">
-          <button class="btn btn-ghost on" type="button" role="tab" id="tab-legosky" aria-selected="true" aria-controls="howto-legosky">Lego Sky</button>
-          <button class="btn btn-ghost" type="button" role="tab" id="tab-zepplins" aria-selected="false" aria-controls="howto-zepplins">Zepplins</button>
-        </div>
-
-        <!-- Lego Sky -->
-        <div class="howto" id="howto-legosky" role="tabpanel" aria-labelledby="tab-legosky">
-          <div class="howto-grid">
-            <article class="card howto-card">
-              <h3>Your first flight</h3>
-              <ol class="howto-list">
-                <li><b>Pick a city</b> and start on the runway (or in the air over downtown).</li>
-                <li><b>Full throttle</b> with Shift. At about 55 kt, press W gently to lift off.</li>
-                <li><b>Steer</b> with A and D: the plane banks and levels itself when you let go.</li>
-                <li><b>Land:</b> line up with the runway, ease the throttle to about 20% and hold S lightly. Keep the wings level; the plane cushions the touchdown.</li>
-                <li><b>Crashed?</b> Enter puts you back where you were. R starts again on the runway.</li>
-              </ol>
-            </article>
-
-            <article class="card howto-card tall">
-              <h3>Keys</h3>
-              <dl class="keys">
-                <dt><kbd>W</kbd><kbd>S</kbd></dt><dd>Climb / dive</dd>
-                <dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Bank left / right</dd>
-                <dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Rudder</dd>
-                <dt><kbd>Shift</kbd><kbd>Ctrl</kbd></dt><dd>Throttle up / down</dd>
-                <dt><kbd>Space</kbd></dt><dd>Brakes</dd>
-                <dt><kbd>T</kbd></dt><dd>Turbo: 2× and 3×</dd>
-                <dt><kbd>L</kbd></dt><dd>Auto-land near a landmark</dd>
-                <dt><kbd>B</kbd></dt><dd>Floats, to land on water</dd>
-                <dt><kbd>F</kbd></dt><dd>Turn into the robot and back</dd>
-                <dt><kbd>G</kbd><kbd>X</kbd></dt><dd>Robot: grab / smash</dd>
-                <dt><kbd>C</kbd></dt><dd>Camera</dd>
-                <dt><kbd>N</kbd></dt><dd>Big map</dd>
-                <dt><kbd>M</kbd></dt><dd>Sound on / off</dd>
-                <dt><kbd>Esc</kbd></dt><dd>Menu</dd>
-              </dl>
-            </article>
-
-            <article class="card howto-card">
-              <h3>Phone, pad, PSG1</h3>
-              <ul class="howto-list">
-                <li><b>Phone or tablet:</b> turn it sideways for an on-screen stick, a throttle slider and buttons. <b>TILT</b> steers by tilting the phone like a wheel.</li>
-                <li><b>Gamepad:</b> left stick flies, right stick is the rudder, triggers are the throttle, A brakes, Y changes the camera.</li>
-                <li><b>PSG1:</b> open this site in the PSG1's browser, hit Play now and press any button. PSG1 mode turns on by itself.</li>
-                <li><b>Phone as the controller:</b> press 📱 in the game and scan the code. Your phone becomes the stick and shows speed and height.</li>
-              </ul>
-            </article>
-
-            <article class="card howto-card span">
-              <h3>Things to do</h3>
-              <ul class="howto-list">
-                <li><b>Ring Race:</b> fly through the rings around the landmarks, against the clock.</li>
-                <li><b>Rampage:</b> two minutes as the robot. Smash for points; keep hitting for a combo.</li>
-                <li><b>Beer Run:</b> the Fort Collins delivery game.</li>
-                <li><b>Fly together:</b> start a room in the menu and share the 4-letter code or the invite link. Everyone sees everyone.</li>
-                <li><b>Explore:</b> airports you can walk through, jets to board and taxi, helicopters, and the real streets of every city.</li>
-              </ul>
-            </article>
-          </div>
-          <div class="howto-cta">
-            <a class="btn btn-neon btn-lg" href="legoplane/">Play Lego Sky</a>
-          </div>
-        </div>
-
-        <!-- Zepplins -->
-        <div class="howto" id="howto-zepplins" role="tabpanel" aria-labelledby="tab-zepplins">
-          <article class="card howto-card howto-intro">
-            <p class="eyebrow"><span class="dot"></span>In the works</p>
-            <h3>Captain an airship in 1908</h3>
-            <p>You navigate an airship across a globe of a world that never existed, drawn like an old atlas. No stick flying: you plan the route, and the wind, the weather and your fuel decide whether the plan was good.</p>
-          </article>
-          <div class="howto-grid">
-            <article class="card howto-card">
-              <h3>How a voyage goes</h3>
-              <ol class="howto-list">
-                <li><b>Take a contract</b> in port: mail, passengers, freight, or a survey of an uncharted coast.</li>
-                <li><b>Load up.</b> Fuel, ballast and cargo share one weight budget. More fuel means less cargo.</li>
-                <li><b>Plot the course</b> on the globe with a pencil, ruler and compass. Each leg shows its distance and heading.</li>
-                <li><b>Cast off</b> and speed time up. A three-day crossing takes about a minute. The clock slows down by itself when something happens.</li>
-                <li><b>React:</b> go around a storm, change height for a better wind, slow down to save fuel, or divert.</li>
-                <li><b>Moor and get paid.</b> Your route is engraved on the atlas.</li>
-              </ol>
-            </article>
-
-            <article class="card howto-card">
-              <h3>What makes it a game</h3>
-              <ul class="howto-list">
-                <li><b>Wind matters.</b> Airships cruise at 40 to 65 knots and winds blow 15 to 40, so the long way round with the wind often beats the short way.</li>
-                <li><b>Height matters.</b> Higher winds are stronger. Mountains taller than your ship have to be flown around or through a pass.</li>
-                <li><b>The map grows.</b> Half the globe is blank and marked <i>Unexplored</i>. Fly there to ink it in.</li>
-                <li><b>Pirates and war.</b> You rarely know exactly where another ship is. Work out its course from two sightings, then catch it or slip away.</li>
-              </ul>
-            </article>
-
-            <article class="card howto-card span">
-              <h3>Try it today</h3>
-              <ul class="howto-list">
-                <li>The globe is a first sketch: drag to turn it, scroll or pinch to zoom.</li>
-                <li>Next comes the world itself, then the plotting tools, then your first voyage.</li>
-                <li>Keyboard and mouse, touch, gamepad and the PSG1 will all work, as they do in Lego Sky.</li>
-              </ul>
-            </article>
-          </div>
-          <div class="howto-cta">
-            <a class="btn btn-neon btn-lg" href="zepplins/">See the globe</a>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ 4. Media: big preview, thumbnails, pop-up viewer ============ -->
-      <section class="section" id="media">
-        <header class="section-head">
-          <p class="kicker">03 // Media</p>
-          <h2>See it fly</h2>
-        </header>
-        <div class="gallery">
-          <button class="viewer" id="viewer" type="button" aria-label="Open full size">
-            <img id="viewerImg" src="images/shot-night.jpg" alt="Hong Kong at night" width="1280" height="720" />
-            <span class="viewer-cap" id="viewerCap">Hong Kong at night</span>
-            <span class="viewer-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></span>
-          </button>
-          <!-- To add a trailer: give a thumbnail data-video="trailer.mp4"; the pop-up plays it. -->
-          <div class="thumbs" id="thumbs" role="tablist" aria-label="Screenshots">
-            <button type="button" role="tab" class="on" aria-selected="true" data-src="images/shot-night.jpg" data-cap="Hong Kong at night"><img src="images/shot-night.jpg" alt="Hong Kong at night" width="1280" height="720" loading="lazy" /></button>
-            <button type="button" role="tab" aria-selected="false" data-src="images/shot-robot.jpg" data-cap="Robot mode"><img src="images/shot-robot.jpg" alt="Robot mode" width="1280" height="720" loading="lazy" /></button>
-            <button type="button" role="tab" aria-selected="false" data-src="images/shot-city.jpg" data-cap="Golden Gate, San Francisco"><img src="images/shot-city.jpg" alt="Golden Gate, San Francisco" width="1280" height="720" loading="lazy" /></button>
-            <button type="button" role="tab" aria-selected="false" data-src="images/shot-beer.jpg" data-cap="Beer Run at sunset"><img src="images/shot-beer.jpg" alt="Beer Run at sunset" width="1280" height="720" loading="lazy" /></button>
-            <button type="button" role="tab" aria-selected="false" data-src="images/shot-rings.jpg" data-cap="Ring Race, Tokyo"><img src="images/shot-rings.jpg" alt="Ring Race, Tokyo" width="1280" height="720" loading="lazy" /></button>
-            <button type="button" role="tab" aria-selected="false" data-src="images/shot-real.jpg" data-cap="Satellite look, Denver"><img src="images/shot-real.jpg" alt="Satellite look, Denver" width="1280" height="720" loading="lazy" /></button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ 5. Downloads (Android app and PSG1 app) ============ -->
-      <section class="section" id="download">
-        <header class="section-head">
-          <p class="kicker">04 // Download</p>
-          <h2>Get the app</h2>
-        </header>
-        <div class="downloads">
-          <article class="card dl" id="android">
-            <img src="images/legosky-icon.png" alt="" width="72" height="72" loading="lazy" />
-            <div>
-              <h3>Android</h3>
-              <p>Full screen. Always up to date.</p>
-              <p class="meta" id="appMeta">Android 7 or newer</p>
-            </div>
-            <a class="btn btn-neon" href="downloads/lego-sky.apk" download>Download</a>
-          </article>
-          <article class="card dl" id="psg1">
-            <img src="images/legosky-icon.png" alt="" width="72" height="72" loading="lazy" />
-            <div>
-              <h3>PSG1</h3>
-              <p>Every city built in. Plays offline.</p>
-              <p class="meta" id="psg1Meta">Or hit Play now in the PSG1 browser</p>
-            </div>
-            <a class="btn btn-neon" href="downloads/lego-sky-psg1.apk" download>Download</a>
-          </article>
-        </div>
-      </section>
-      <!-- ============ 6. More games (Zepplins lives in its own repository, Ecolando09/Zepplins) ============ -->
-      <section class="section" id="more">
-        <header class="section-head">
-          <p class="kicker">05 // More games</p>
-          <h2>Also in the hangar</h2>
-        </header>
-        <div class="more">
-          <article class="card has-bg game-card" style="--shot: url('images/zepplins.jpg')">
-            <p class="eyebrow"><span class="dot"></span>In the works</p>
-            <h3>Zepplins</h3>
-            <p>Plot an airship's course across a globe of a world that never existed, drawn like a 1900s atlas.</p>
-            <a class="btn btn-neon" href="zepplins/">Have a look</a>
-          </article>
-        </div>
       </section>
     </main>
 
@@ -330,17 +93,6 @@
       <p>Made in Spartanburg, SC · <a href="https://latlas.lol/">latlas.lol</a></p>
       <p class="credit">Map data © OpenStreetMap contributors, Overture Maps Foundation. LEGO® is a trademark of the LEGO Group, which does not sponsor or endorse this site.</p>
     </footer>
-
-    <!-- ============ Pop-up viewer (pictures, or a video when a thumbnail has data-video) ============ -->
-    <dialog class="modal" id="modal" aria-label="Media viewer">
-      <button class="modal-x" id="modalClose" type="button" aria-label="Close">✕</button>
-      <button class="modal-nav prev" id="modalPrev" type="button" aria-label="Previous">‹</button>
-      <figure>
-        <div class="modal-media" id="modalMedia"></div>
-        <figcaption id="modalCap"></figcaption>
-      </figure>
-      <button class="modal-nav next" id="modalNext" type="button" aria-label="Next">›</button>
-    </dialog>
 
     <script src="site.js" defer></script>
   </body>

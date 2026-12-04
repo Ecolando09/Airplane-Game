@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Latlas Play · Zepplins</title>
+    <meta name="description" content="Zepplins: plot an airship's course across a globe drawn like a 1900s atlas. Free in your browser." />
+    <meta name="theme-color" content="#0A0B0E" />
+    <meta property="og:title" content="Latlas Play · Zepplins" />
+    <meta property="og:description" content="Zepplins: plot an airship's course across a globe drawn like a 1900s atlas. Free in your browser." />
+    <meta property="og:image" content="images/zepplins.jpg" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0B0E'/%3E%3Crect x='5' y='12' width='22' height='13' rx='2' fill='%2300FF9D'/%3E%3Crect x='8' y='7' width='6' height='5' rx='1' fill='%2300FF9D'/%3E%3Crect x='18' y='7' width='6' height='5' rx='1' fill='%2300FF9D'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ============ Sticky navigation (turns to blurred glass on scroll) ============ -->
+    <header class="nav" id="nav">
+      <a class="brand" href="./" aria-label="Latlas Play, all games">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="12" width="26" height="15" rx="2" /><rect x="7" y="6" width="7" height="6" rx="1" /><rect x="18" y="6" width="7" height="6" rx="1" /></svg>
+        <span>LATLAS<b>//</b>PLAY</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links" id="navLinks" aria-label="Sections">
+        <a href="#home">Zepplins</a>
+        <a href="#how">How it plays</a>
+      </nav>
+      <a class="btn btn-neon nav-cta" href="zepplins/">Try it</a>
+    </header>
+
+    <main>
+      <a class="back" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>All games</a>
+
+      <!-- ============ Hero: copy on the left, the globe on the right ============ -->
+      <section class="hero" id="home">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span>Zepplins · in the works</p>
+          <h1>Plot it.<br />Fly it.<br /><em>Moor it.</em></h1>
+          <p class="sub">Captain an airship across a globe of a world that never existed, drawn like a 1900s atlas. Free in your browser.</p>
+          <ul class="badges" aria-label="Platforms">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5" /><path d="M8 20h8M12 16v4" /></svg>PC</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path d="M11 18.5h2" /></svg>Phone</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3" /><path d="M7 10.5v3M5.5 12h3" /><circle cx="16.5" cy="12" r="1.2" /></svg>PSG1</li>
+          </ul>
+          <div class="cta-row">
+            <a class="btn btn-neon btn-lg" href="zepplins/">See the globe</a>
+            <a class="btn btn-ghost btn-lg" href="#how">How it plays</a>
+          </div>
+        </div>
+
+        <div class="hero-stage" id="stage">
+          <canvas class="particles" id="particles" aria-hidden="true"></canvas>
+          <div class="device" id="device">
+            <div class="screen">
+              <img class="on" src="images/zepplins.jpg" alt="The Zepplins globe, still mostly unexplored" width="1280" height="720" />
+            </div>
+            <span class="tag tag-a">1908</span>
+            <span class="tag tag-b">Atlas globe</span>
+            <span class="tag tag-c">Pirates &amp; war</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ How it plays ============ -->
+      <section class="section" id="how">
+        <header class="section-head">
+          <p class="kicker">01 // How it plays</p>
+          <h2>How it plays</h2>
+        </header>
+
+        <div class="howto" id="howto-zepplins">
+          <article class="card howto-card howto-intro">
+            <p class="eyebrow"><span class="dot"></span>In the works</p>
+            <h3>Captain an airship in 1908</h3>
+            <p>You navigate an airship across a globe of a world that never existed, drawn like an old atlas. No stick flying: you plan the route, and the wind, the weather and your fuel decide whether the plan was good.</p>
+          </article>
+          <div class="howto-grid">
+            <article class="card howto-card">
+              <h3>How a voyage goes</h3>
+              <ol class="howto-list">
+                <li><b>Take a contract</b> in port: mail, passengers, freight, or a survey of an uncharted coast.</li>
+                <li><b>Load up.</b> Fuel, ballast and cargo share one weight budget. More fuel means less cargo.</li>
+                <li><b>Plot the course</b> on the globe with a pencil, ruler and compass. Each leg shows its distance and heading.</li>
+                <li><b>Cast off</b> and speed time up. A three-day crossing takes about a minute. The clock slows down by itself when something happens.</li>
+                <li><b>React:</b> go around a storm, change height for a better wind, slow down to save fuel, or divert.</li>
+                <li><b>Moor and get paid.</b> Your route is engraved on the atlas.</li>
+              </ol>
+            </article>
+
+            <article class="card howto-card">
+              <h3>What makes it a game</h3>
+              <ul class="howto-list">
+                <li><b>Wind matters.</b> Airships cruise at 40 to 65 knots and winds blow 15 to 40, so the long way round with the wind often beats the short way.</li>
+                <li><b>Height matters.</b> Higher winds are stronger. Mountains taller than your ship have to be flown around or through a pass.</li>
+                <li><b>The map grows.</b> Half the globe is blank and marked <i>Unexplored</i>. Fly there to ink it in.</li>
+                <li><b>Pirates and war.</b> You rarely know exactly where another ship is. Work out its course from two sightings, then catch it or slip away.</li>
+              </ul>
+            </article>
+
+            <article class="card howto-card span">
+              <h3>Try it today</h3>
+              <ul class="howto-list">
+                <li>The globe is a first sketch: drag to turn it, scroll or pinch to zoom.</li>
+                <li>Next comes the world itself, then the plotting tools, then your first voyage.</li>
+                <li>Keyboard and mouse, touch, gamepad and the PSG1 will all work, as they do in Lego Sky.</li>
+              </ul>
+            </article>
+          </div>
+          <div class="howto-cta">
+            <a class="btn btn-neon btn-lg" href="zepplins/">See the globe</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Made in Spartanburg, SC · <a href="https://latlas.lol/">latlas.lol</a></p>
+      <p class="credit">Zepplins is set in an invented world; every place in it is made up.</p>
+    </footer>
+
+    <script src="site.js" defer></script>
+  </body>
+</html>

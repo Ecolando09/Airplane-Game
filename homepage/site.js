@@ -1,6 +1,8 @@
-// play.latlas.lol homepage behavior. No libraries. Each block below is independent:
-// nav, hero preview (slides, tilt, particles), media gallery + pop-up viewer,
-// scroll reveal, and the app sizes next to the download buttons.
+// play.latlas.lol behavior, shared by the homepage (index.html) and the game pages
+// (lego-sky.html, zepplins.html). No libraries. Each block below is independent and
+// skips itself on a page without its elements: nav, hero preview (slides, tilt,
+// particles), media gallery + pop-up viewer, scroll reveal, and the app sizes next
+// to the download buttons.
 (() => {
   const $ = (id) => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,7 +51,7 @@
   // The preview tilts toward the pointer.
   const stage = $('stage');
   const device = $('device');
-  if (!calm && matchMedia('(pointer: fine)').matches) {
+  if (stage && device && !calm && matchMedia('(pointer: fine)').matches) {
     stage.addEventListener('pointermove', (e) => {
       const r = stage.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5;
@@ -65,7 +67,7 @@
 
   // Slow neon particles drifting up behind the preview. Paused when off screen.
   const canvas = $('particles');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas && canvas.getContext('2d');
   if (!calm && ctx) {
     let w = 0;
     let h = 0;
@@ -112,67 +114,69 @@
   // Thumbnails pick what the big preview shows; the preview (or any
   // [data-open-media] button) opens the pop-up. A thumbnail with data-video
   // plays that video in the pop-up instead of showing its picture.
-  const thumbs = [...document.querySelectorAll('#thumbs button')];
-  const viewerImg = $('viewerImg');
-  const modal = $('modal');
-  let current = 0;
+  if ($('viewer')) {
+    const thumbs = [...document.querySelectorAll('#thumbs button')];
+    const viewerImg = $('viewerImg');
+    const modal = $('modal');
+    let current = 0;
 
-  const select = (i) => {
-    current = (i + thumbs.length) % thumbs.length;
-    const t = thumbs[current];
-    thumbs.forEach((b, k) => {
-      b.classList.toggle('on', k === current);
-      b.setAttribute('aria-selected', String(k === current));
-    });
-    viewerImg.classList.add('swap');
-    setTimeout(() => {
-      viewerImg.src = t.dataset.src;
-      viewerImg.alt = t.dataset.cap;
-      $('viewerCap').textContent = t.dataset.cap;
-      viewerImg.classList.remove('swap');
-    }, calm ? 0 : 180);
-    t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  };
+    const select = (i) => {
+      current = (i + thumbs.length) % thumbs.length;
+      const t = thumbs[current];
+      thumbs.forEach((b, k) => {
+        b.classList.toggle('on', k === current);
+        b.setAttribute('aria-selected', String(k === current));
+      });
+      viewerImg.classList.add('swap');
+      setTimeout(() => {
+        viewerImg.src = t.dataset.src;
+        viewerImg.alt = t.dataset.cap;
+        $('viewerCap').textContent = t.dataset.cap;
+        viewerImg.classList.remove('swap');
+      }, calm ? 0 : 180);
+      t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
 
-  const fillModal = () => {
-    const t = thumbs[current];
-    const box = $('modalMedia');
-    box.textContent = '';
-    let el;
-    if (t.dataset.video) {
-      el = Object.assign(document.createElement('video'), { src: t.dataset.video, controls: true, autoplay: true, playsInline: true });
-      el.poster = t.dataset.src;
-    } else {
-      el = Object.assign(document.createElement('img'), { src: t.dataset.src, alt: t.dataset.cap });
+    const fillModal = () => {
+      const t = thumbs[current];
+      const box = $('modalMedia');
+      box.textContent = '';
+      let el;
+      if (t.dataset.video) {
+        el = Object.assign(document.createElement('video'), { src: t.dataset.video, controls: true, autoplay: true, playsInline: true });
+        el.poster = t.dataset.src;
+      } else {
+        el = Object.assign(document.createElement('img'), { src: t.dataset.src, alt: t.dataset.cap });
+      }
+      box.appendChild(el);
+      $('modalCap').textContent = `${t.dataset.cap} · ${current + 1}/${thumbs.length}`;
+    };
+    const openModal = (i = current) => {
+      select(i);
+      fillModal();
+      if (!modal.open) modal.showModal();
+    };
+    const step = (d) => {
+      select(current + d);
+      fillModal();
+    };
+
+    thumbs.forEach((b, i) => b.addEventListener('click', () => select(i)));
+    $('viewer').addEventListener('click', () => openModal());
+    for (const b of document.querySelectorAll('[data-open-media]')) {
+      b.addEventListener('click', () => openModal(Number(b.dataset.openMedia) || 0));
     }
-    box.appendChild(el);
-    $('modalCap').textContent = `${t.dataset.cap} · ${current + 1}/${thumbs.length}`;
-  };
-  const openModal = (i = current) => {
-    select(i);
-    fillModal();
-    if (!modal.open) modal.showModal();
-  };
-  const step = (d) => {
-    select(current + d);
-    fillModal();
-  };
-
-  thumbs.forEach((b, i) => b.addEventListener('click', () => select(i)));
-  $('viewer').addEventListener('click', () => openModal());
-  for (const b of document.querySelectorAll('[data-open-media]')) {
-    b.addEventListener('click', () => openModal(Number(b.dataset.openMedia) || 0));
+    $('modalPrev').addEventListener('click', () => step(-1));
+    $('modalNext').addEventListener('click', () => step(1));
+    $('modalClose').addEventListener('click', () => modal.close());
+    // A click on the dark area around the picture closes it.
+    modal.addEventListener('click', (e) => e.target === modal && modal.close());
+    modal.addEventListener('close', () => ($('modalMedia').textContent = '')); // stops a playing video
+    modal.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
   }
-  $('modalPrev').addEventListener('click', () => step(-1));
-  $('modalNext').addEventListener('click', () => step(1));
-  $('modalClose').addEventListener('click', () => modal.close());
-  // A click on the dark area around the picture closes it.
-  modal.addEventListener('click', (e) => e.target === modal && modal.close());
-  modal.addEventListener('close', () => ($('modalMedia').textContent = '')); // stops a playing video
-  modal.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') step(-1);
-    if (e.key === 'ArrowRight') step(1);
-  });
 
   // ------------------------------------------------------------ how to play: one game at a time
   const tabs = [...document.querySelectorAll('.howto-tabs [role="tab"]')];
@@ -214,9 +218,9 @@
   // ------------------------------------------------------------ app sizes by the download buttons
   const json = (url) => fetch(url, { cache: 'no-store' }).then((r) => r.json());
   json('downloads/lego-sky.json')
-    .then((a) => ($('appMeta').textContent = `v${a.versionName} · ${Math.max(1, Math.round(a.size / 1024))} KB · Android 7+`))
+    .then((a) => $('appMeta') && ($('appMeta').textContent = `v${a.versionName} · ${Math.max(1, Math.round(a.size / 1024))} KB · Android 7+`))
     .catch(() => {});
   json('downloads/lego-sky-psg1.json')
-    .then((a) => ($('psg1Meta').textContent = `${Math.max(1, Math.round(a.size / 1048576))} MB · or hit Play now in the PSG1 browser`))
+    .then((a) => $('psg1Meta') && ($('psg1Meta').textContent = `${Math.max(1, Math.round(a.size / 1048576))} MB · or hit Play now in the PSG1 browser`))
     .catch(() => {});
 })();
