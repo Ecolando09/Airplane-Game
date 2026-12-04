@@ -115,6 +115,22 @@ export class AirportTrain {
       // The guideway: a concrete beam and its running pads.
       parts.push(colour(new THREE.BoxGeometry(3.2, 0.6, L).rotateY(yaw(dx, dz)).translate((a.x + b.x) / 2, this.y + 0.1, (a.z + b.z) / 2), 0xc8c6c0));
     }
+    // Along the walls at window height: a cable tray, and a light every 12 m (they stream past the windows).
+    for (let i = 1; i < this.pts.length; i++) {
+      const a = this.pts[i - 1];
+      const b = this.pts[i];
+      const L = Math.hypot(b.x - a.x, b.z - a.z);
+      const dx = (b.x - a.x) / L;
+      const dz = (b.z - a.z) / L;
+      for (const e of [-1, 1]) {
+        parts.push(colour(new THREE.BoxGeometry(0.3, 0.12, L).translate(e * 4.7, 0, 0).rotateY(yaw(dx, dz)).translate((a.x + b.x) / 2, this.y + 2.2, (a.z + b.z) / 2), 0x55595e));
+        parts.push(colour(new THREE.BoxGeometry(0.2, 0.06, L).translate(e * 4.75, 0, 0).rotateY(yaw(dx, dz)).translate((a.x + b.x) / 2, this.y + 1.2, (a.z + b.z) / 2), 0x2f6fd0));
+      }
+    }
+    for (let d = 6; d < total; d += 12) {
+      const p = this.at(d);
+      for (const e of [-1, 1]) lights.push(colour(new THREE.BoxGeometry(0.15, 0.35, 1.6).translate(e * 4.8, 0, 0).rotateY(yaw(p.dx, p.dz)).translate(p.x, this.y + 2.9, p.z), 0xfff6d8));
+    }
     // Lights along the ceiling every 12 m.
     for (let d = 0; d < total; d += 12) {
       const p = this.at(d);
@@ -148,20 +164,105 @@ export class AirportTrain {
     this.group.add(new THREE.Mesh(mergeGeometries(lights), new THREE.MeshBasicMaterial({ vertexColors: true })));
   }
 
-  /** The train: two white cars with a blue stripe and big windows, facing -Z. */
+  /**
+   * The train: two cars, as DIA's (from a photo inside one): white outside with a blue
+   * stripe; inside bright white and light grey walls, big windows with rounded black
+   * frames, stainless poles floor to ceiling, grab rails overhead, strip lights in the
+   * ceiling, a dark floor with metal edges, no seats (standing room), and a window
+   * through to the next car. Faces -Z; the floor is 0.6 m up.
+   */
   _buildTrain() {
-    const parts = [];
-    for (const z of [-6.5, 6.5]) {
-      parts.push(colour(new THREE.BoxGeometry(2.9, 3.0, 12.4).translate(0, 1.9, z), LEGO.white));
-      parts.push(colour(new THREE.BoxGeometry(2.95, 0.35, 12.45).translate(0, 1.0, z), 0x1d6fd8));
-      parts.push(colour(new THREE.BoxGeometry(2.96, 1.1, 10.8).translate(0, 2.6, z), 0x22323f));
-      parts.push(colour(new THREE.BoxGeometry(2.4, 0.3, 12).translate(0, 3.5, z), 0xd0d0d0));
+    const group = new THREE.Group();
+    const outside = [];
+    const inside = [];
+    const glow = [];
+    const F = 0.6; // floor
+    const C = 2.95; // ceiling
+    const HW = 1.42; // half the inside width
+    const box = (list, w, h, d, x, y, z, hex) => list.push(colour(new THREE.BoxGeometry(w, h, d).translate(x, y, z), hex));
+    const cyl = (list, r, h, x, y, z, hex, axis = 'y') => {
+      const g = new THREE.CylinderGeometry(r, r, h, 8);
+      if (axis === 'z') g.rotateX(Math.PI / 2);
+      list.push(colour(g.translate(x, y, z), hex));
+    };
+    const WALL = 0xf2f2ee;
+    const PANEL = 0xd9dadc;
+    const STEEL = 0xc9ced3;
+    const RUBBER = 0x1b1d20;
+    for (const cz of [-6.5, 6.5]) {
+      // Outside: white body with rounded roof edges, a blue stripe, dark window band.
+      box(outside, 3.0, 2.7, 12.4, 0, 1.75, cz, LEGO.white);
+      box(outside, 2.7, 0.35, 12.3, 0, 3.2, cz, 0xe6e6e6);
+      for (const e of [-1, 1]) {
+        box(outside, 0.03, 0.3, 12.42, e * 1.51, 0.95, cz, 0x1d6fd8); // (thin strips: a full-width box would show through the floor)
+        box(outside, 0.03, 1.05, 11.0, e * 1.515, 2.05, cz, 0x22323f);
+      }
+      // Inside: floor, ceiling, light grey lower walls.
+      box(inside, HW * 2, 0.06, 12.2, 0, F, cz, 0x3b3e42);
+      for (const e of [-1, 1]) box(inside, 0.08, 0.04, 12.2, e * (HW - 0.2), F + 0.04, cz, STEEL); // metal edging
+      box(inside, HW * 2, 0.06, 12.2, 0, C, cz, WALL);
+      box(glow, 0.5, 0.03, 11.4, -0.55, C - 0.04, cz, 0xfffbef); // ceiling light strips
+      box(glow, 0.5, 0.03, 11.4, 0.55, C - 0.04, cz, 0xfffbef);
+      // Side walls: windows (with black rounded-looking frames) between panels; a pair of doors mid-car.
+      for (const e of [-1, 1]) {
+        const x = e * HW;
+        box(inside, 0.06, 0.75, 12.2, x, F + 0.38, cz, PANEL); // below the windows
+        box(inside, 0.06, 0.45, 12.2, x, C - 0.23, cz, WALL); // above
+        for (const wz of [-4.4, -1.6, 1.6, 4.4]) {
+          // Window: 2.0 long, 1.2 tall, a black frame (thick at the corners, so it reads rounded).
+          const zc = cz + wz;
+          box(inside, 0.05, 0.08, 2.0, x, F + 0.8, zc, RUBBER);
+          box(inside, 0.05, 0.08, 2.0, x, F + 2.0, zc, RUBBER);
+          box(inside, 0.05, 1.2, 0.08, x, F + 1.4, zc - 1.0, RUBBER);
+          box(inside, 0.05, 1.2, 0.08, x, F + 1.4, zc + 1.0, RUBBER);
+          for (const [dy, dz] of [[0.75, -0.92], [0.75, 0.92], [2.05, -0.92], [2.05, 0.92]]) box(inside, 0.05, 0.16, 0.16, x, F + dy, zc + dz, RUBBER);
+        }
+        // Wall panels between the windows, and the doors (a pair, grey, with their own windows).
+        for (const pz of [-6.0, -3.0, 3.0, 6.0]) box(inside, 0.06, 1.25, Math.abs(pz) > 5 ? 0.3 : 0.8, x, F + 1.4, cz + pz, WALL);
+        box(inside, 0.07, C - F - 0.5, 0.05, x, (F + C - 0.5) / 2 + 0.25, cz, RUBBER); // the doors' meeting line
+      }
+      // Stainless poles floor to ceiling, and grab rails overhead along each side.
+      for (const [px, pz] of [[-0.6, -3], [0.6, -3], [-0.6, 3], [0.6, 3], [0, 0]]) cyl(inside, 0.035, C - F, px, (F + C) / 2, cz + pz, STEEL);
+      for (const e of [-1, 1]) cyl(inside, 0.03, 11.4, e * 0.95, C - 0.25, cz, STEEL, 'z');
     }
-    parts.push(colour(new THREE.BoxGeometry(2.4, 1.0, 0.3).translate(0, 2.8, -12.75), 0x22323f)); // front window
-    const train = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ vertexColors: true }));
-    train.visible = false;
-    this.group.add(train);
-    this.train = train;
+    // Car ends: the front window (looking down the tunnel), and the window through to the other car.
+    for (const [z, wz] of [[-12.6, -12.6], [-0.15, -0.15], [0.15, 0.15], [12.6, 12.6]]) {
+      box(inside, HW * 2, 0.55, 0.06, 0, F + 0.28, wz, PANEL);
+      box(inside, HW * 2, 0.4, 0.06, 0, C - 0.2, wz, WALL);
+      for (const e of [-1, 1]) box(inside, 0.55, C - F, 0.06, e * (HW - 0.27), (F + C) / 2, wz, WALL);
+      box(inside, HW * 2 - 1.1, 0.08, 0.06, 0, F + 0.6, z, RUBBER);
+      box(inside, HW * 2 - 1.1, 0.08, 0.06, 0, C - 0.42, z, RUBBER);
+    }
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x3a3a3a });
+    group.add(new THREE.Mesh(mergeGeometries(outside), mat));
+    group.add(new THREE.Mesh(mergeGeometries(inside), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x6e6e6e })));
+    group.add(new THREE.Mesh(mergeGeometries(glow), new THREE.MeshBasicMaterial({ vertexColors: true })));
+    // A few fellow passengers (Lego minifigures) holding the poles, and their luggage.
+    const people = [];
+    const figure = (x, z, shirt, face = 0) => {
+      const g = [];
+      box(g, 0.42, 0.55, 0.26, 0, F + 0.28, 0, 0x2a3550);
+      box(g, 0.5, 0.55, 0.3, 0, F + 0.83, 0, shirt);
+      box(g, 0.14, 0.45, 0.14, -0.32, F + 0.85, 0, shirt);
+      box(g, 0.14, 0.45, 0.14, 0.32, F + 1.05, -0.1, shirt);
+      cyl(g, 0.17, 0.3, 0, F + 1.28, 0, LEGO.yellow);
+      cyl(g, 0.19, 0.1, 0, F + 1.46, 0, LEGO.reddishBrown);
+      const m = mergeGeometries(g);
+      m.rotateY(face);
+      m.translate(x, 0, z);
+      people.push(m);
+    };
+    figure(-0.45, -10.1, LEGO.red);
+    figure(0.8, -10.9, LEGO.blue, Math.PI / 2);
+    figure(-0.9, -11.6, LEGO.green, -Math.PI / 2);
+    figure(0.5, 3.6, 0x7a1f2b, Math.PI);
+    figure(0.3, 8.5, LEGO.orange);
+    box(people, 0.45, 0.65, 0.3, -0.95, F + 0.33, -10.4, LEGO.medAzure); // a suitcase
+    box(people, 0.4, 0.55, 0.28, 0.9, F + 0.28, 3.0, LEGO.yellow);
+    group.add(new THREE.Mesh(mergeGeometries(people), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x333333 })));
+    group.visible = false;
+    this.group.add(group);
+    this.train = group;
   }
 
   /**
@@ -286,7 +387,10 @@ export class AirportTrain {
     const dz = p.dz * (r.dir || 1);
     this.train.position.set(p.x, this.y + 0.4, p.z);
     this.train.rotation.y = Math.atan2(-dx, -dz);
-    this.cam = { x: p.x + dx * 13.4, y: this.y + 2.9, z: p.z + dz * 13.4, lx: p.x + dx * 60, lz: p.z + dz * 60 }; // (the front window)
+    // Standing in the front car (a Mini robot is person-sized), looking down the car and out the front window.
+    const rx = -dz;
+    const rz = dx;
+    this.cam = { x: p.x + dx * 7.2 + rx * 0.35, y: this.y + 0.4 + 0.6 + 1.45, z: p.z + dz * 7.2 + rz * 0.35, lx: p.x + dx * 40 - rx * 0.6, lz: p.z + dz * 40 - rz * 0.6 };
   }
 
   /** Stop riding: the train goes; the station you're at. */
