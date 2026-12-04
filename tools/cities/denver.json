@@ -143,5 +143,22 @@
     "sentinel-s2-l2a-cogs/13/T/DE/2026/6/S2B_13TDE_20260619_0_L2A",
     "sentinel-s2-l2a-cogs/13/T/EE/2026/6/S2A_13TEE_20260613_0_L2A"
   ],
-  "elevGrid": 401
+  "elevGrid": 401,
+  "airportRadius": 6500,
+  "trainStations": [
+    "Jeppesen Terminal",
+    "A Gates",
+    "B Gates",
+    "C Gates"
+  ],
+  "trainLabels": {
+    "Jeppesen Terminal": "Jeppesen Terminal",
+    "A Gates": "Concourse A",
+    "B Gates": "Concourse B",
+    "C Gates": "Concourse C"
+  },
+  "walkinBuilding": "Concourse B",
+  "airportStyles": {
+    "Jeppesen Terminal": "tent"
+  }
 }
