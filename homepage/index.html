@@ -28,6 +28,7 @@
       <nav class="nav-links" id="navLinks" aria-label="Sections">
         <a href="#home">Home</a>
         <a href="#features">Features</a>
+        <a href="#how">How to play</a>
         <a href="#media">Trailer</a>
         <a href="#download">Download</a>
         <a href="#more">More games</a>
@@ -117,10 +118,150 @@
         </div>
       </section>
 
+      <!-- ============ 3b. How it works / how to play (tabs: Lego Sky, Zepplins) ============ -->
+      <section class="section" id="how">
+        <header class="section-head">
+          <p class="kicker">02 // How to play</p>
+          <h2>How it works</h2>
+        </header>
+
+        <ol class="steps">
+          <li class="card step">
+            <span class="num">1</span>
+            <h3>Open it</h3>
+            <p>Every game runs in your browser. Free, no sign-up, nothing to install.</p>
+          </li>
+          <li class="card step">
+            <span class="num">2</span>
+            <h3>Any screen</h3>
+            <p>A computer, a phone or tablet turned sideways, or a PSG1.</p>
+          </li>
+          <li class="card step">
+            <span class="num">3</span>
+            <h3>Any controls</h3>
+            <p>Keyboard and mouse, touch, a gamepad, or your phone as the controller.</p>
+          </li>
+          <li class="card step">
+            <span class="num">4</span>
+            <h3>Want an app?</h3>
+            <p>Android and PSG1 apps are under <a href="#download">Download</a>. Nothing is lost by playing in the browser.</p>
+          </li>
+        </ol>
+
+        <div class="howto-tabs" role="tablist" aria-label="Pick a game">
+          <button class="btn btn-ghost on" type="button" role="tab" id="tab-legosky" aria-selected="true" aria-controls="howto-legosky">Lego Sky</button>
+          <button class="btn btn-ghost" type="button" role="tab" id="tab-zepplins" aria-selected="false" aria-controls="howto-zepplins">Zepplins</button>
+        </div>
+
+        <!-- Lego Sky -->
+        <div class="howto" id="howto-legosky" role="tabpanel" aria-labelledby="tab-legosky">
+          <div class="howto-grid">
+            <article class="card howto-card">
+              <h3>Your first flight</h3>
+              <ol class="howto-list">
+                <li><b>Pick a city</b> and start on the runway (or in the air over downtown).</li>
+                <li><b>Full throttle</b> with Shift. At about 55 kt, press W gently to lift off.</li>
+                <li><b>Steer</b> with A and D: the plane banks and levels itself when you let go.</li>
+                <li><b>Land:</b> line up with the runway, ease the throttle to about 20% and hold S lightly. Keep the wings level; the plane cushions the touchdown.</li>
+                <li><b>Crashed?</b> Enter puts you back where you were. R starts again on the runway.</li>
+              </ol>
+            </article>
+
+            <article class="card howto-card tall">
+              <h3>Keys</h3>
+              <dl class="keys">
+                <dt><kbd>W</kbd><kbd>S</kbd></dt><dd>Climb / dive</dd>
+                <dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Bank left / right</dd>
+                <dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Rudder</dd>
+                <dt><kbd>Shift</kbd><kbd>Ctrl</kbd></dt><dd>Throttle up / down</dd>
+                <dt><kbd>Space</kbd></dt><dd>Brakes</dd>
+                <dt><kbd>T</kbd></dt><dd>Turbo: 2× and 3×</dd>
+                <dt><kbd>L</kbd></dt><dd>Auto-land near a landmark</dd>
+                <dt><kbd>B</kbd></dt><dd>Floats, to land on water</dd>
+                <dt><kbd>F</kbd></dt><dd>Turn into the robot and back</dd>
+                <dt><kbd>G</kbd><kbd>X</kbd></dt><dd>Robot: grab / smash</dd>
+                <dt><kbd>C</kbd></dt><dd>Camera</dd>
+                <dt><kbd>N</kbd></dt><dd>Big map</dd>
+                <dt><kbd>M</kbd></dt><dd>Sound on / off</dd>
+                <dt><kbd>Esc</kbd></dt><dd>Menu</dd>
+              </dl>
+            </article>
+
+            <article class="card howto-card">
+              <h3>Phone, pad, PSG1</h3>
+              <ul class="howto-list">
+                <li><b>Phone or tablet:</b> turn it sideways for an on-screen stick, a throttle slider and buttons. <b>TILT</b> steers by tilting the phone like a wheel.</li>
+                <li><b>Gamepad:</b> left stick flies, right stick is the rudder, triggers are the throttle, A brakes, Y changes the camera.</li>
+                <li><b>PSG1:</b> open this site in the PSG1's browser, hit Play now and press any button. PSG1 mode turns on by itself.</li>
+                <li><b>Phone as the controller:</b> press 📱 in the game and scan the code. Your phone becomes the stick and shows speed and height.</li>
+              </ul>
+            </article>
+
+            <article class="card howto-card span">
+              <h3>Things to do</h3>
+              <ul class="howto-list">
+                <li><b>Ring Race:</b> fly through the rings around the landmarks, against the clock.</li>
+                <li><b>Rampage:</b> two minutes as the robot. Smash for points; keep hitting for a combo.</li>
+                <li><b>Beer Run:</b> the Fort Collins delivery game.</li>
+                <li><b>Fly together:</b> start a room in the menu and share the 4-letter code or the invite link. Everyone sees everyone.</li>
+                <li><b>Explore:</b> airports you can walk through, jets to board and taxi, helicopters, and the real streets of every city.</li>
+              </ul>
+            </article>
+          </div>
+          <div class="howto-cta">
+            <a class="btn btn-neon btn-lg" href="legoplane/">Play Lego Sky</a>
+          </div>
+        </div>
+
+        <!-- Zepplins -->
+        <div class="howto" id="howto-zepplins" role="tabpanel" aria-labelledby="tab-zepplins">
+          <article class="card howto-card howto-intro">
+            <p class="eyebrow"><span class="dot"></span>In the works</p>
+            <h3>Captain an airship in 1908</h3>
+            <p>You navigate an airship across a globe of a world that never existed, drawn like an old atlas. No stick flying: you plan the route, and the wind, the weather and your fuel decide whether the plan was good.</p>
+          </article>
+          <div class="howto-grid">
+            <article class="card howto-card">
+              <h3>How a voyage goes</h3>
+              <ol class="howto-list">
+                <li><b>Take a contract</b> in port: mail, passengers, freight, or a survey of an uncharted coast.</li>
+                <li><b>Load up.</b> Fuel, ballast and cargo share one weight budget. More fuel means less cargo.</li>
+                <li><b>Plot the course</b> on the globe with a pencil, ruler and compass. Each leg shows its distance and heading.</li>
+                <li><b>Cast off</b> and speed time up. A three-day crossing takes about a minute. The clock slows down by itself when something happens.</li>
+                <li><b>React:</b> go around a storm, change height for a better wind, slow down to save fuel, or divert.</li>
+                <li><b>Moor and get paid.</b> Your route is engraved on the atlas.</li>
+              </ol>
+            </article>
+
+            <article class="card howto-card">
+              <h3>What makes it a game</h3>
+              <ul class="howto-list">
+                <li><b>Wind matters.</b> Airships cruise at 40 to 65 knots and winds blow 15 to 40, so the long way round with the wind often beats the short way.</li>
+                <li><b>Height matters.</b> Higher winds are stronger. Mountains taller than your ship have to be flown around or through a pass.</li>
+                <li><b>The map grows.</b> Half the globe is blank and marked <i>Unexplored</i>. Fly there to ink it in.</li>
+                <li><b>Pirates and war.</b> You rarely know exactly where another ship is. Work out its course from two sightings, then catch it or slip away.</li>
+              </ul>
+            </article>
+
+            <article class="card howto-card span">
+              <h3>Try it today</h3>
+              <ul class="howto-list">
+                <li>The globe is a first sketch: drag to turn it, scroll or pinch to zoom.</li>
+                <li>Next comes the world itself, then the plotting tools, then your first voyage.</li>
+                <li>Keyboard and mouse, touch, gamepad and the PSG1 will all work, as they do in Lego Sky.</li>
+              </ul>
+            </article>
+          </div>
+          <div class="howto-cta">
+            <a class="btn btn-neon btn-lg" href="zepplins/">See the globe</a>
+          </div>
+        </div>
+      </section>
+
       <!-- ============ 4. Media: big preview, thumbnails, pop-up viewer ============ -->
       <section class="section" id="media">
         <header class="section-head">
-          <p class="kicker">02 // Media</p>
+          <p class="kicker">03 // Media</p>
           <h2>See it fly</h2>
         </header>
         <div class="gallery">
@@ -144,7 +285,7 @@
       <!-- ============ 5. Downloads (Android app and PSG1 app) ============ -->
       <section class="section" id="download">
         <header class="section-head">
-          <p class="kicker">03 // Download</p>
+          <p class="kicker">04 // Download</p>
           <h2>Get the app</h2>
         </header>
         <div class="downloads">
@@ -171,7 +312,7 @@
       <!-- ============ 6. More games (Zepplins lives in its own repository, Ecolando09/Zepplins) ============ -->
       <section class="section" id="more">
         <header class="section-head">
-          <p class="kicker">04 // More games</p>
+          <p class="kicker">05 // More games</p>
           <h2>Also in the hangar</h2>
         </header>
         <div class="more">

@@ -513,6 +513,143 @@ a {
   background: linear-gradient(120deg, rgba(124, 58, 237, 0.35), rgba(0, 255, 157, 0.12)) var(--panel);
 }
 
+/* ---------- 3b. how to play ---------- */
+.steps {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 40px;
+  padding: 0;
+  list-style: none;
+}
+
+.card.step {
+  justify-content: flex-start;
+  min-height: 0;
+}
+
+.card.step .num {
+  font: 700 40px/1 var(--display);
+  color: var(--neon);
+  text-shadow: var(--glow);
+}
+
+.card.step h3 {
+  font-size: 24px;
+}
+
+.card.step a {
+  color: var(--neon);
+}
+
+.howto-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.howto-tabs .btn.on {
+  color: var(--neon);
+  filter: drop-shadow(0 0 12px rgba(0, 255, 157, 0.45));
+}
+
+/* With the script running only the chosen game shows; without it, both do. */
+.js .howto[hidden] {
+  display: none;
+}
+
+.howto + .howto {
+  margin-top: 40px;
+}
+
+.js .howto + .howto {
+  margin-top: 0;
+}
+
+.howto-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.card.howto-card {
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 0;
+}
+
+.card.howto-card:hover {
+  transform: none;
+}
+
+.card.howto-card h3 {
+  font-size: 26px;
+}
+
+.howto-intro {
+  margin-bottom: 14px;
+}
+
+.howto-intro p:not(.eyebrow) {
+  max-width: 70ch;
+  color: var(--text);
+}
+
+.howto-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.howto-list b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.howto-list li::marker {
+  color: var(--neon);
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  align-items: center;
+  margin: 0;
+  font-size: 15px;
+}
+
+.keys dt {
+  display: flex;
+  gap: 4px;
+}
+
+.keys dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 28px;
+  padding: 2px 7px;
+  border: 1px solid rgba(0, 255, 157, 0.45);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg-2);
+  color: var(--text);
+  font: 600 13px/1.4 var(--body);
+  text-align: center;
+}
+
+.howto-cta {
+  margin-top: 22px;
+}
+
 /* ---------- 4. media ---------- */
 .viewer {
   position: relative;
@@ -836,6 +973,24 @@ a {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .steps,
+  .howto-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .howto-card.tall {
+    grid-row: span 2;
+  }
+
+  .howto-card.span {
+    grid-column: span 2;
+  }
+
+  .howto-card.span .howto-list {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 36px;
+  }
+
   .thumbs {
     grid-auto-columns: 1fr;
     grid-template-columns: repeat(6, 1fr);
@@ -875,6 +1030,10 @@ a {
 
   .bento {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .steps {
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .section {

@@ -174,6 +174,29 @@
     if (e.key === 'ArrowRight') step(1);
   });
 
+  // ------------------------------------------------------------ how to play: one game at a time
+  const tabs = [...document.querySelectorAll('.howto-tabs [role="tab"]')];
+  const pick = (tab) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    }
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      const next = tabs[(i + d + tabs.length) % tabs.length];
+      pick(next);
+      next.focus();
+    });
+  });
+  if (tabs.length) pick(location.hash === '#how-zepplins' ? tabs[1] : tabs[0]);
+
   // ------------------------------------------------------------ scroll reveal
   const reveal = new IntersectionObserver((entries) => {
     for (const e of entries) {
