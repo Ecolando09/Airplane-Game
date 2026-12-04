@@ -268,5 +268,8 @@
   "fog": [
     4500,
     24000
-  ]
+  ],
+  "airportStyles": {
+    "\u4e00\u865f\u5ba2\u904b\u5927\u6a13 Terminal 1": "vault"
+  }
 }

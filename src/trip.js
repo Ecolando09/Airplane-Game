@@ -254,8 +254,8 @@ export class AirportTrip {
       const len = Math.hypot(b.u - a.u, b.v - a.v);
       for (let d = carry; d < len - 0.6 && n < 40; d += 1.6) {
         const k = d / len;
-        const p = this.ap.toWorld(this.ap.tu(a.u + (b.u - a.u) * k), this.ap.tv(a.v + (b.v - a.v) * k));
-        const ahead = this.ap.toWorld(this.ap.tu(b.u), this.ap.tv(b.v));
+        const p = this.ap.termWorld(a.u + (b.u - a.u) * k, a.v + (b.v - a.v) * k);
+        const ahead = this.ap.termWorld(b.u, b.v);
         q.setFromAxisAngle(Y, Math.atan2(-(ahead.x - p.x), -(ahead.z - p.z)));
         const s = 1 + 0.25 * Math.max(0, 1 - Math.abs(((n * 0.12 - pulse) % 1 + 1) % 1 - 0.5) * 4);
         m.compose(new THREE.Vector3(p.x, this.ap.y + 0.18, p.z), q, new THREE.Vector3(s, 1, s));

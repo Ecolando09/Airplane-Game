@@ -36,6 +36,7 @@ import { Melons, MELON_COOLDOWN } from './melon.js';
 import { nearestShore } from './squid.js';
 import { SplitScreen, SPLIT_CHILD } from './splitscreen.js';
 import { AirportTrip } from './trip.js';
+import { AirportTrain } from './train.js';
 
 const $ = (id) => document.getElementById(id);
 const SKY = 0x9fd0ff;
@@ -296,6 +297,13 @@ async function fetchCity(city) {
     $('loadBar').style.width = `${Math.min(90, (got / total) * 90)}%`;
   }
   const json = JSON.parse(await new Blob(chunks).text());
+  // The city's real airport (plan 11), if there's one: a small file of its own.
+  try {
+    const r = await fetch(`./cities/${city}-airport.json`);
+    json.airportReal = r.ok ? await r.json() : null;
+  } catch {
+    json.airportReal = null;
+  }
   cityCache.set(city, json);
   return json;
 }
@@ -406,6 +414,7 @@ async function buildWorld() {
   });
   makeSquid();
   makeTrip();
+  makeTrain();
   game?.dispose();
   game = null;
   beerRun?.dispose();
@@ -866,6 +875,15 @@ const camFwd = new THREE.Vector3(0, 0, -1);
 let camInit = false;
 let botAir = 0; // eases to 1 while the robot is airborne (camera pulls back)
 function updateCamera(dt) {
+  if (trainOn && train?.cam) {
+    // On the train: in the front car, looking down the tunnel.
+    const c = train.cam;
+    camera.position.set(c.x, c.y, c.z);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(c.lx, c.y - 0.6, c.lz);
+    camInit = false;
+    return;
+  }
   const mode = CAMS[camMode];
   const p = plane.group.position;
   // During a barrel roll the chase camera keeps the tilt it had when the roll
@@ -985,13 +1003,13 @@ function updateCamera(dt) {
     camPos.y = Math.max(camPos.y, ground);
   }
   camera.position.copy(camPos);
-  if (isBot && world.airport?.rooms && world.airport.inside(flight.pos)) world.airport.clampCamera(camera.position, flight.pos); // indoors: stay in the room, under the ceiling
   if (shake > 0.01) {
     camera.position.x += (Math.random() - 0.5) * shake * 2.4;
     camera.position.y += (Math.random() - 0.5) * shake * 2.4;
     camera.position.z += (Math.random() - 0.5) * shake * 2.4;
     shake *= Math.exp(-dt * 6);
   }
+  if (isBot && world.airport?.rooms && world.airport.inside(flight.pos)) world.airport.clampCamera(camera.position, flight.pos); // indoors: stay in the room, under the ceiling (after the shake)
   camera.up.set(0, 1, 0).lerp(up, isHeli ? 0.08 : 0.25).normalize();
   camera.lookAt(camLook);
 }
@@ -1138,7 +1156,7 @@ function drawMinimap() {
   // Pins (address, Denny's) and the runway; arrows at the edge when off the map.
   // (During a Beer Run shift only the delivery target is marked.)
   const pins = [...(play() ? [] : [...world.locators.map((l) => ({ x: l.x, z: l.z, color: '#' + l.color.toString(16).padStart(6, '0'), name: l.name })),
-    { ...(world.airport ? world.airport.toWorld(world.airport.L.term.a, world.airport.L.term.s0 + 20) : { x: rw.x, z: rw.z }), color: '#1b2a34', name: 'Airport' }]), ...pings.map((pg) => ({ x: pg.x, z: pg.z, color: pg.color, name: `📍 ${pg.name}` }))];
+    { ...(world.airport ? world.airport.pinPos() : { x: rw.x, z: rw.z }), color: '#1b2a34', name: 'Airport' }]), ...pings.map((pg) => ({ x: pg.x, z: pg.z, color: pg.color, name: `📍 ${pg.name}` }))];
   mctx.font = '700 14px system-ui, sans-serif';
   for (const pin of pins) {
     let [x, y] = toMap(pin.x, pin.z);
@@ -1577,6 +1595,12 @@ function start(airborne, { lesson = false, roomGame = false } = {}) {
   rampage.reset(); // a fresh start puts the city back together
   trip?.reset(); // and the airport trip starts over (barriers and gate doors closed)
   airOps = null;
+  world.taxiRoute = null;
+  if (trainOn) {
+    train.leave();
+    trainOn = false;
+    bot.model.group.visible = isBot;
+  }
   clearTaxiArrows();
   pushTug?.removeFromParent();
   pushTug = null;
@@ -3759,6 +3783,7 @@ function transform() {
   if (morph) finishMorph(); // changing again mid-change: skip to the end of the first
   if (!isBot && plane.batmobile && flight.isCar) return batCarToFly(); // car -> flying car -> robot -> car
   const from = plane.group;
+  if (trainOn) return message('🚆 Get off the train first', 1.5);
   if (isBot && world.airport?.inside(flight.pos)) return message('🧍 Go outside to change back<small>There\'s no room for a plane in here!</small>', 2.5);
   if (!isBot) {
     ensureBotFor(plane);
@@ -4537,10 +4562,17 @@ function updateAirportPrompt(dt) {
     return;
   }
   const mini = bot.walk.size === 0.125;
+  if (trainOn) {
+    airportPrompt = train.atStop ? { verb: '🚪 GET OFF', act: leaveTrain } : null;
+    return;
+  }
   bot.walk.indoors = ap.inside(flight.pos);
   if (trip) airportPrompt = trip.update(dt, flight.pos, mini);
+  // At a train station's entrance (DIA): ride the train.
+  const st = !airportPrompt && train?.entranceNear(flight.pos.x, flight.pos.z, 6 + 4 * bot.walk.size);
+  if (st) airportPrompt = { verb: '🚆 TRAIN', act: () => boardTrain(st) };
   // A bigger robot by a terminal door: shrink straight to Mini.
-  if (!airportPrompt && !mini && ap.doors?.some((d) => { const p = ap.toWorld(d.a, d.s); return Math.hypot(p.x - flight.pos.x, p.z - flight.pos.z) < 15 + 6 * bot.walk.size; })) {
+  if (!airportPrompt && !mini && ap.doors?.some((d) => { const p = d; return Math.hypot(p.x - flight.pos.x, p.z - flight.pos.z) < 15 + 6 * bot.walk.size; })) {
     airportPrompt = { verb: '🧍 GO MINI', act: goMini };
   }
 }
@@ -4605,7 +4637,7 @@ function enterVehicle() {
     const p = airportPrompt;
     airportPrompt = null;
     driveTargetNow = null;
-    if (p.act === goMini) goMini();
+    if (p.act === goMini || p.act === leaveTrain || p.verb === '🚆 TRAIN') p.act();
     else trip?.action();
     return true;
   }
@@ -4950,9 +4982,8 @@ function enterAirliner(it, gate) {
   const ap = world.airport;
   const at = { x: it.x, z: it.z, yaw: it.yaw };
   rampage.release(flight);
-  // Your own vehicle waits in the car park (or beside the jet, away from an airport).
-  const park = ap ? (() => { const p = ap.toWorld(ap.L.a0 + ap.L.term.half - 8, 300); return { ...p, yaw: ap.yaw(0, -1) }; })() : null;
-  parkOwnVehicle(it.x, it.z, props.radius(it), park);
+  // Your own vehicle waits outside the terminal (or beside the jet, away from an airport).
+  parkOwnVehicle(it.x, it.z, props.radius(it), ap?.tf ? ap.parkSpot() : null);
   it.held = true;
   props._write(it);
   mpShareProp('pick', it);
@@ -4969,34 +5000,49 @@ function enterAirliner(it, gate) {
   plane.group.visible = true;
   setBotUi();
   sound.blip('transform');
-  // At a gate: pushback first. On the apron away from one: drive off.
-  const g = gate || ap?.gates?.find((q) => Math.hypot(ap.toWorld(q.st.a, ap.L.standS).x - at.x, ap.toWorld(q.st.a, ap.L.standS).z - at.z) < 6);
-  if (g) {
-    airOps = { stage: 'gate', gate: g, t: 0 };
+  // At a stand: pushback first. Anywhere else: drive off.
+  const st = gate?.st || ap?.stands.find((q) => Math.hypot(q.x - at.x, q.z - at.z) < 6);
+  if (st) {
+    airOps = { stage: 'gate', gate: gate || ap.gates?.find((g) => g.st === st) || { st }, st, t: 0 };
     message(`👨‍✈️ Captain, the plane is yours!<small>Press ${isPsg1() || padPlay ? '' : input.isTouch ? '' : 'V or '}🚜 PUSHBACK to leave the gate</small>`, 4);
   } else {
-    airOps = { stage: 'taxi', gate: null, t: 0, route: ap ? taxiRouteFrom(at) : null };
+    airOps = { stage: 'taxi', gate: null, t: 0, route: ap ? ap.taxiRoute(at.x, at.z) : null };
     message('👨‍✈️ Captain, the plane is yours!<small>Taxi to the runway</small>', 3);
   }
   updateAirHud();
 }
-/** The taxi route from a stand (airport coordinates), ending at the hold-short point. */
-function taxiRoute(gate) {
-  const L = world.airport.L;
-  const sa = gate.st.a;
-  return [[sa + 22, L.laneS], [L.a0 - L.H, L.laneS], [L.a0 - L.H, L.taxiS], [L.connA, L.taxiS], [L.connA, L.edge + 31]];
-}
-function taxiRouteFrom(p) {
+/**
+ * The pushback's curve from a stand: straight back from the wall, then the tail swings
+ * so the nose points along the way to the runway. Four world points (a Bézier curve).
+ */
+function pushbackCurve(st) {
   const ap = world.airport;
-  const L = ap.L;
-  const q = ap.toLocal(p.x, p.z);
-  return [[q.a, Math.max(L.laneS, Math.min(q.s, L.apron[1]))], [L.a0 - L.H, L.laneS], [L.a0 - L.H, L.taxiS], [L.connA, L.taxiS], [L.connA, L.edge + 31]];
+  const fx = -Math.sin(st.yaw);
+  const fz = -Math.cos(st.yaw);
+  const tx = -fz;
+  const tz = fx;
+  // Try the tail swinging either way along the wall; keep the one that leaves the nose
+  // pointing along the way to the runway.
+  let best = null;
+  for (const e of [-1, 1]) {
+    const P = [[st.x, st.z], [st.x - fx * 25, st.z - fz * 25], [st.x - fx * 40 + tx * e * 6, st.z - fz * 40 + tz * e * 6], [st.x - fx * 43 + tx * e * 22, st.z - fz * 43 + tz * e * 22]];
+    const nx = -tx * e; // the nose ends up facing away from the swing
+    const nz = -tz * e;
+    const yaw = Math.atan2(-nx, -nz);
+    const route = ap.taxiRoute(P[3][0], P[3][1], yaw);
+    const far = route.find((p) => Math.hypot(p[0] - P[3][0], p[1] - P[3][1]) > 40) || route[route.length - 1];
+    const L = Math.hypot(far[0] - P[3][0], far[1] - P[3][1]) || 1;
+    const score = ((far[0] - P[3][0]) * nx + (far[1] - P[3][1]) * nz) / L;
+    if (!best || score > best.score) best = { score, P };
+  }
+  return best.P;
 }
 function startPushback() {
   const ap = world.airport;
   airOps.stage = 'push';
   airOps.t = 0;
-  const br = ap.bridges.find((b) => b.st === airOps.gate.st);
+  airOps.curve = pushbackCurve(airOps.st);
+  const br = ap.bridges?.find((b) => b.st === airOps.st);
   if (br) br.want = 0; // the jet bridge pulls back
   pushTug?.removeFromParent();
   pushTug = props.mesh('pushback');
@@ -5008,39 +5054,35 @@ function startPushback() {
 const PUSH_SECS = 9;
 function updatePushback(dt) {
   const ap = world.airport;
-  const L = ap.L;
   airOps.t += dt;
-  const sa = airOps.gate.st.a;
-  // A curve from the stand back to the taxilane, the tail swinging so the nose points at the runway's start.
-  const P = [[sa, L.standS], [sa, L.standS - 27], [sa + 6, L.laneS], [sa + 22, L.laneS]];
+  const P = airOps.curve;
   const k = THREE.MathUtils.clamp((airOps.t - 1.2) / (PUSH_SECS - 1.2), 0, 1);
   const e = k * k * (3 - 2 * k);
   const bez = (t, i) => (1 - t) ** 3 * P[0][i] + 3 * (1 - t) ** 2 * t * P[1][i] + 3 * (1 - t) * t * t * P[2][i] + t ** 3 * P[3][i];
   const der = (t, i) => 3 * (1 - t) ** 2 * (P[1][i] - P[0][i]) + 6 * (1 - t) * t * (P[2][i] - P[1][i]) + 3 * t * t * (P[3][i] - P[2][i]);
-  const a = bez(e, 0);
-  const sv = bez(e, 1);
+  const x = bez(e, 0);
+  const z = bez(e, 1);
   const te = Math.max(e, 0.02);
-  const yaw = ap.yaw(-der(te, 0), -der(te, 1)); // facing against the way it's pushed
-  const w = ap.toWorld(a, sv);
-  flight.pos.set(w.x, ap.y + plane.gearHeight, w.z);
+  const yaw = Math.atan2(der(te, 0), der(te, 1)); // facing against the way it's pushed
+  flight.pos.set(x, world.heightAt(x, z) + plane.gearHeight, z);
   flight.quat.setFromAxisAngle(Y_AXIS, yaw);
   flight.speed = 0;
   flight.onGround = true;
-  // Engines spool up during the push.
   flight.throttle = 0;
   if (pushTug) {
     const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    pushTug.position.set(w.x + f.x * 21, ap.y, w.z + f.z * 21);
+    const tx = x + f.x * 21;
+    const tz = z + f.z * 21;
+    pushTug.position.set(tx, world.heightAt(tx, tz), tz);
     pushTug.rotation.y = yaw + Math.PI;
   }
   if (k >= 1) {
     airOps.stage = 'taxi';
-    airOps.route = taxiRoute(airOps.gate);
+    airOps.route = ap.taxiRoute(x, z, yaw);
     airOps.t = 0;
-    // The tug unhooks and drives off (it goes back to its stand).
     pushTug?.removeFromParent();
     pushTug = null;
-    const br = ap.bridges.find((b) => b.st === airOps.gate.st);
+    const br = ap.bridges?.find((b) => b.st === airOps.st);
     if (br) br.want = 1;
     sound.blip('ring');
     message('🟢 Taxi to the runway<small>Follow the green arrows · throttle a little, steer, brake to stop</small>', 4);
@@ -5051,13 +5093,11 @@ let slowMsgAt = 0;
 function updateAirOps(dt) {
   const ap = world.airport;
   if (!ap || !airOps) return;
-  const L = ap.L;
   const rw = world.runway;
   airOps.t += dt;
-  const loc = ap.toLocal(flight.pos.x, flight.pos.z);
   const kt = flight.speed * 1.944;
   if (airOps.stage === 'taxi' || airOps.stage === 'hold') {
-    drawTaxiArrows(loc);
+    drawTaxiArrows();
     // Over 40 kt on a taxiway: ease the speed down.
     if (flight.onGround && kt > 40 && !world.isOnRunway(flight.pos.x, flight.pos.z)) {
       flight.speed -= (flight.speed - 20.6) * Math.min(1, dt * 2);
@@ -5072,12 +5112,14 @@ function updateAirOps(dt) {
     }
     const end = airOps.route?.[airOps.route.length - 1];
     if (end) {
-      const d = Math.hypot(loc.a - end[0], loc.s - end[1]);
-      const past = loc.s < L.edge + 12 + 16 && Math.abs(loc.a - L.connA) < L.tw; // the nose over the bar
-      if (airOps.stage === 'taxi' && (d < 12 || past)) {
+      const d = Math.hypot(flight.pos.x - end[0], flight.pos.z - end[1]);
+      const ox = flight.pos.x - rw.x;
+      const oz = flight.pos.z - rw.z;
+      const past = Math.abs(-ox * rw.fz + oz * rw.fx) < rw.width / 2 + 16 && d < 120; // the nose over the bar, onto the runway
+      if (airOps.stage === 'taxi' && (d < 14 || past)) {
         airOps.stage = 'hold';
         airOps.hold = 0;
-        message('🛑 Hold short<small>Stop at the red bar and wait for the tower</small>', 2.5);
+        message('🛑 Hold short<small>Stop at the runway and wait for the tower</small>', 2.5);
         updateAirHud();
       }
       if (airOps.stage === 'hold') {
@@ -5134,10 +5176,9 @@ function runwayBusy() {
   return false;
 }
 /** Green chevrons on the pavement for the next 150 m of the taxi route, in a wave toward the runway. */
-function drawTaxiArrows(loc) {
-  const ap = world.airport;
+function drawTaxiArrows() {
   const route = airOps.route;
-  if (!route) return;
+  if (!route || route.length < 2) return;
   if (!taxiArrows) {
     const sh = new THREE.Shape();
     sh.moveTo(0, 2.2);
@@ -5147,20 +5188,22 @@ function drawTaxiArrows(loc) {
     sh.lineTo(-1.2, -0.6);
     sh.lineTo(-2.2, -0.6);
     sh.closePath();
-    taxiArrows = new THREE.InstancedMesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3ee06a, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), 40);
+    taxiArrows = new THREE.InstancedMesh(new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x3ee06a, transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8 }), 40);
     taxiArrows.frustumCulled = false;
     scene.add(taxiArrows);
   }
   // The nearest point on the route, then onward.
-  let best = 0;
+  const x = flight.pos.x;
+  const z = flight.pos.z;
+  let best = 1;
   let bd = Infinity;
   let bt = 0;
   for (let i = 1; i < route.length; i++) {
     const [a0, s0] = route[i - 1];
     const [a1, s1] = route[i];
     const L2 = (a1 - a0) ** 2 + (s1 - s0) ** 2 || 1;
-    const t = THREE.MathUtils.clamp(((loc.a - a0) * (a1 - a0) + (loc.s - s0) * (s1 - s0)) / L2, 0, 1);
-    const d = Math.hypot(loc.a - (a0 + (a1 - a0) * t), loc.s - (s0 + (s1 - s0) * t));
+    const t = THREE.MathUtils.clamp(((x - a0) * (a1 - a0) + (z - s0) * (s1 - s0)) / L2, 0, 1);
+    const d = Math.hypot(x - (a0 + (a1 - a0) * t), z - (s0 + (s1 - s0) * t));
     if (d < bd) {
       bd = d;
       best = i;
@@ -5177,18 +5220,18 @@ function drawTaxiArrows(loc) {
   for (let i = best; i < route.length && left > 0 && n < 40; i++) {
     const to = route[i];
     const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    for (let d = carry; d < len && d < left && n < 40; d += 10) {
+    let d = carry;
+    for (; d < len && d < left && n < 40; d += 10) {
       const t = d / len;
-      const a = from[0] + (to[0] - from[0]) * t;
-      const sv = from[1] + (to[1] - from[1]) * t;
-      const p = ap.toWorld(a, sv);
-      q.setFromAxisAngle(Y_AXIS, ap.yaw(to[0] - from[0], to[1] - from[1]));
+      const px = from[0] + (to[0] - from[0]) * t;
+      const pz = from[1] + (to[1] - from[1]) * t;
+      q.setFromAxisAngle(Y_AXIS, Math.atan2(-(to[0] - from[0]), -(to[1] - from[1])));
       const sc = 1 + 0.35 * Math.max(0, 1 - Math.abs((((n / 15 - wave) % 1) + 1) % 1 - 0.5) * 6);
-      m.compose(new THREE.Vector3(p.x, ap.y + 0.2, p.z), q, new THREE.Vector3(sc, 1, sc));
+      m.compose(new THREE.Vector3(px, world.heightAt(px, pz) + 0.25, pz), q, new THREE.Vector3(sc, 1, sc));
       taxiArrows.setMatrixAt(n++, m);
     }
+    carry = d - len; // (how far into the next stretch the next arrow goes)
     left -= len;
-    carry = Math.max(0, (carry - len) % 10);
     from = to;
   }
   taxiArrows.count = n;
@@ -5207,6 +5250,65 @@ function updateAirHud() {
   if (!on) return;
   const stage = airOps ? { gate: 'AT GATE', push: 'PUSHBACK', taxi: 'TAXI', hold: 'HOLD SHORT', lineup: 'LINE UP', roll: 'TAKEOFF' }[airOps.stage] : 'FLY';
   el.textContent = `🛬 ${stage} · ${Math.round(flight.speed * 1.944)} kt · gear ${plane.gearOut > 0.5 ? 'down' : 'up'}`;
+}
+// ------------------------------------------------------------------ DIA's concourse train (plan 11)
+let train = null;
+let trainOn = false;
+function makeTrain() {
+  train?.dispose();
+  train = null;
+  trainOn = false;
+  const t = data.airportReal?.train;
+  if (t && world.airport && t.stations?.length >= 2) train = new AirportTrain(scene, world, world.airport, t);
+}
+function boardTrain(st) {
+  if (!train || trainOn || !isBot) return;
+  rampage.release(flight);
+  if (bot.walk.size !== 0.125) {
+    bot.walk.setSize(0.125); // (person-sized, to fit on the train)
+    rampage.power = 0.125;
+  }
+  fadeFlash();
+  train.board(st);
+  trainOn = true;
+  bot.model.group.visible = false;
+  sound.blip('ring');
+  message(`🚆 All aboard at ${st.label}!<small>The train stops at every station: press 🚪 GET OFF at yours</small>`, 4);
+  updateBotHud();
+}
+function updateTrainRide(dt) {
+  const ev = train.update(dt);
+  if (ev?.left) message(`🚆 Doors closing… Next stop: <b>${ev.next.label}</b>`, 3);
+  if (ev?.arrived) {
+    sound.blip('ring');
+    message(`🚆 <b>${ev.arrived.label}</b><small>Press 🚪 GET OFF to get off here</small>`, 4);
+  }
+}
+function leaveTrain() {
+  if (!trainOn) return;
+  const st = train.leave();
+  trainOn = false;
+  const e = st.entrance;
+  fadeFlash();
+  // Up the escalator: out beside the entrance (into the hall, at the walk-in terminal).
+  const ap = world.airport;
+  let x = e.x;
+  let z = e.z;
+  let yaw = 0;
+  if (e.inside && ap?.tf) {
+    const p = ap.termWorld(e.u - 5, 8);
+    x = p.x;
+    z = p.z;
+    yaw = Math.atan2(ap.tf.ux, ap.tf.uz);
+  } else {
+    x = e.x + Math.cos(e.face || 0) * 5;
+    z = e.z + Math.sin(e.face || 0) * 5;
+  }
+  flight.place(new THREE.Vector3(x, e.inside ? ap.tf.y : world.heightAt(x, z), z), yaw, null);
+  flight.onGround = true;
+  bot.model.group.visible = true;
+  camInit = false;
+  message(`🚶 ${st.label}`, 2.5);
 }
 let squid = null;
 // ------------------------------------------------------------------ the airport trip (plan 10 part C)
@@ -5238,7 +5340,7 @@ function makeTrip() {
     // for each player in a room where there's a choice.
     freeGate: (gates) => {
       const ap = world.airport;
-      const free = gates.filter((g) => g.st.board && props.items.some((x) => x.kind === 'airliner' && !x.held && Math.hypot(x.x - ap.toWorld(g.st.a, ap.L.standS).x, x.z - ap.toWorld(g.st.a, ap.L.standS).z) < 6));
+      const free = gates.filter((g) => g.st.board && props.items.some((x) => x.kind === 'airliner' && !x.held && Math.hypot(x.x - g.st.x, x.z - g.st.z) < 6));
       if (!free.length) return gates.find((g) => g.st.board) || gates[0];
       const me = String(mp.myId || '');
       const k = [...me].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0);
@@ -5253,7 +5355,7 @@ function boardAirliner(gate) {
   logbook.trips = (logbook.trips || 0) + 1;
   saveLogbook();
   const ap = world.airport;
-  const sp = ap.toWorld(gate.st.a, ap.L.standS);
+  const sp = gate.st;
   const it = props.items.find((x) => x.kind === 'airliner' && !x.held && Math.hypot(x.x - sp.x, x.z - sp.z) < 6);
   if (!it) return message('🛫 That jet has just left!<small>Pick another gate at a kiosk</small>', 3);
   fadeFlash();
@@ -5593,11 +5695,16 @@ function frame() {
     } else if (squid?.holding) {
       if (!isBot && !isHeli) checkBarrelRoll(ctl.roll);
       squidHold(dt, ctl); // in the giant squid's tentacle
+    } else if (trainOn) {
+      updateTrainRide(dt); // riding DIA's concourse train
     } else if (airOps?.stage === 'push' && !isBot && !flight.crashed) {
       updatePushback(dt); // the tug pushes the jet back from the gate (scripted, like auto-land)
     } else if (!flight.crashed) {
       if (!isBot && !isHeli && !plane.noBarrel) checkBarrelRoll(ctl.roll);
       if (airOps?.stage === 'gate' && !isBot) Object.assign(ctl, { throttle: 0, throttleSet: 0 }); // the nose is 13 m from the terminal
+      world.taxiRoute = !isBot && airOps?.route && (airOps.stage === 'taxi' || airOps.stage === 'hold') ? airOps.route : null;
+      // Taxiing at an airport: only the fuselage counts for bumping into things (real taxiways run close by).
+      flight.collideR = !isBot && plane.airliner && airOps && flight.onGround ? 3 : undefined;
       flight.update(dt, ctl);
       if (flight.crashed) showCrash();
       if (airOps && !isBot) updateAirOps(dt);
@@ -5727,12 +5834,14 @@ if (new URLSearchParams(location.search).has('debug')) {
     opsStep: (dt, ctl) => {
       if (airOps?.stage === 'push') return updatePushback(dt);
       if (airOps?.stage === 'gate') Object.assign(ctl, { throttle: 0, throttleSet: 0 });
+      flight.collideR = plane.airliner && airOps && flight.onGround ? 3 : undefined;
+      world.taxiRoute = airOps?.route && (airOps.stage === 'taxi' || airOps.stage === 'hold') ? airOps.route : null;
       flight.update(dt, ctl);
       if (flight.crashed) showCrash();
       if (airOps) updateAirOps(dt);
       plane.animate?.(flight, dt);
     },
-    get trip() { return trip; }, get airportPrompt() { return airportPrompt; }, action: () => enterVehicle(), growBot, updateAirportPrompt, updateCamera, goToFriend,
+    get trip() { return trip; }, get train() { return train; }, get trainOn() { return trainOn; }, updateTrainRide, boardTrain, leaveTrain, get airportPrompt() { return airportPrompt; }, action: () => enterVehicle(), growBot, updateAirportPrompt, updateCamera, goToFriend,
   };
   window.__tilt = input.tilt;
   window.__traffic = traffic;

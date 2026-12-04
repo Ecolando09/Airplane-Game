@@ -20,7 +20,6 @@ try {
       const g = window.__game;
       const w = g.world;
       const ap = w.airport;
-      const L = ap.L;
       const rw = w.runway;
       const out = {};
       // The bush plane's takeoff run, for comparison (it must not change).
@@ -46,41 +45,63 @@ try {
       g.action();
       out.stage1 = g.airOps?.stage;
       for (let i = 0; i < 30 * 12 && g.airOps?.stage === 'push'; i++) g.opsStep(1 / 30, { pitch: 0, roll: 0, yaw: 0, throttle: 0 });
-      const loc = ap.toLocal(f.pos.x, f.pos.z);
-      out.afterPush = { stage: g.airOps?.stage, s: Math.round(loc.s), crashed: !!f.crashed };
-      // Facing the runway's start (-a along the runway).
+      const st = gate.st;
+      out.afterPush = { stage: g.airOps?.stage, back: Math.round(Math.hypot(f.pos.x - st.x, f.pos.z - st.z)), crashed: !!f.crashed, paved: ap.pavedAt(f.pos.x, f.pos.z) };
+      // Facing along the way to the runway (the taxi route's first stretch).
       const fwd = f.forward;
-      out.facing = +(-(fwd.x * rw.fx + fwd.z * rw.fz)).toFixed(2);
+      const route = g.airOps.route.map(([x, z]) => ({ x, z }));
+      const r1 = route.find((p) => Math.hypot(p.x - f.pos.x, p.z - f.pos.z) > 30) || route[route.length - 1];
+      const dl = Math.hypot(r1.x - f.pos.x, r1.z - f.pos.z) || 1;
+      out.facing = +((fwd.x * (r1.x - f.pos.x) + fwd.z * (r1.z - f.pos.z)) / dl).toFixed(2);
+      out.routeKm = +(route.reduce((s, p, i) => s + (i ? Math.hypot(p.x - route[i - 1].x, p.z - route[i - 1].z) : 0), 0) / 1000).toFixed(2);
       // Taxi: steer at each waypoint of the route.
-      const route = g.airOps.route.map(([a, s]) => ap.toWorld(a, s));
       let wp = 0;
       let off = 0;
       let samples = 0;
       let maxKt = 0;
-      for (let i = 0; i < 30 * 240 && g.airOps?.stage === 'taxi' && !f.crashed; i++) {
-        const tgt = route[Math.min(wp, route.length - 1)];
-        const dx = tgt.x - f.pos.x;
-        const dz = tgt.z - f.pos.z;
-        const dist = Math.hypot(dx, dz);
-        if (dist < 24 && wp < route.length - 1) wp++; // (start the turn early: a jet turns wide)
-        const want = Math.atan2(-dx, -dz);
-        const yaw = Math.atan2(-fwd.x, -fwd.z);
-        f.forward;
+      // Follow the route like a driver: aim at a point 22 m further along it (pure pursuit).
+      const segs = [];
+      let acc = 0;
+      for (let k = 1; k < route.length; k++) {
+        const L = Math.hypot(route[k].x - route[k - 1].x, route[k].z - route[k - 1].z);
+        segs.push({ a: route[k - 1], b: route[k], s0: acc, L });
+        acc += L;
+      }
+      const pointAt = (d) => {
+        for (const sg of segs) if (d <= sg.s0 + sg.L) { const t = sg.L ? (d - sg.s0) / sg.L : 0; return { x: sg.a.x + (sg.b.x - sg.a.x) * t, z: sg.a.z + (sg.b.z - sg.a.z) * t }; }
+        return route[route.length - 1];
+      };
+      let along = 0;
+      for (let i = 0; i < 30 * 900 && g.airOps?.stage === 'taxi' && !f.crashed; i++) {
+        // Progress: the nearest point on the route, never going backwards.
+        let best = along;
+        let bd = Infinity;
+        for (let d = along; d < Math.min(acc, along + 80); d += 2) {
+          const p = pointAt(d);
+          const dd = Math.hypot(p.x - f.pos.x, p.z - f.pos.z);
+          if (dd < bd) { bd = dd; best = d; }
+        }
+        along = best;
+        wp = Math.round(along);
+        const tgt = pointAt(Math.min(acc, along + 22));
+        const want = Math.atan2(-(tgt.x - f.pos.x), -(tgt.z - f.pos.z));
         const cur = Math.atan2(-f.forward.x, -f.forward.z);
-        let err = want - cur;
-        err = Math.atan2(Math.sin(err), Math.cos(err));
-        const turning = Math.abs(err) > 0.25;
-        const speedWant = turning ? 4 : wp === route.length - 1 && dist < 40 ? 3 : 9;
-        const ctl = { pitch: 0, roll: Math.max(-1, Math.min(1, -err * 2.5)), yaw: 0, throttle: 0, throttleSet: f.speed < speedWant ? 0.35 : 0, brake: f.speed > speedWant + 2 };
-        g.opsStep(1 / 30, ctl);
+        const err = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+        const ahead = pointAt(Math.min(acc, along + 60));
+        const bend = Math.abs(Math.atan2(Math.sin(Math.atan2(-(ahead.x - tgt.x), -(ahead.z - tgt.z)) - want), Math.cos(Math.atan2(-(ahead.x - tgt.x), -(ahead.z - tgt.z)) - want)));
+        const speedWant = Math.abs(err) > 0.25 || bend > 0.4 ? 4 : acc - along < 80 ? 3 : 16;
+        g.opsStep(1 / 30, { pitch: 0, roll: Math.max(-1, Math.min(1, -err * 2.5)), yaw: 0, throttle: 0, throttleSet: f.speed < speedWant ? 0.35 : 0, brake: f.speed > speedWant + 2 });
         if (i % 10 === 0) {
           samples++;
-          if (!(ap.pavedAt(f.pos.x, f.pos.z) || w.isOnRunway(f.pos.x, f.pos.z))) off++;
+          if (!w.isOnPavement(f.pos.x, f.pos.z)) {
+            off++;
+            if (!out.offAt) out.offAt = [Math.round(f.pos.x), Math.round(f.pos.z), Math.round(along), !!w.taxiRoute, Math.round(Math.min(...route.map((p) => Math.hypot(p.x - f.pos.x, p.z - f.pos.z))))];
+          }
         }
         maxKt = Math.max(maxKt, f.speed * 1.944);
       }
-      const where = ap.toLocal(f.pos.x, f.pos.z);
-      out.taxi = { stage: g.airOps?.stage, offPavement: off, samples, crashed: !!f.crashed, reason: f.crashReason, wp, a: Math.round(where.a), s: Math.round(where.s) };
+      const where = { a: f.pos.x, s: f.pos.z };
+      out.taxi = { offAt: out.offAt, stage: g.airOps?.stage, offPavement: off, samples, crashed: !!f.crashed, reason: f.crashReason, wp, a: Math.round(where.a), s: Math.round(where.s) };
       // Hold short: stop and wait for the tower.
       for (let i = 0; i < 30 * 8 && g.airOps?.stage === 'hold'; i++) g.opsStep(1 / 30, { pitch: 0, roll: 0, yaw: 0, throttle: 0, throttleSet: 0, brake: true });
       out.cleared = g.airOps?.stage;
@@ -112,7 +133,7 @@ try {
       }
       for (let i = 0; i < 30 * 5 && !f.crashed; i++) g.opsStep(1 / 30, { pitch: 0.4, roll: 0, yaw: 0, throttle: 0, throttleSet: 1 }); // climb on a little
       const hit = f.crashed ? [...w.collidersNear(f.pos.x, f.pos.z, 30)].filter((c) => w.hitsObstacle && (c.top > f.pos.y - 8)).map((c) => `${c.t}${c.airport ? ':airport' : ''}@${Math.round(Math.hypot((c.x ?? c.minx) - f.pos.x, (c.z ?? c.minz) - f.pos.z))}m`).slice(0, 4) : [];
-      const at = ap.toLocal(f.pos.x, f.pos.z);
+      const at = { a: f.pos.x, s: f.pos.z };
       out.takeoff = { hit, at: [Math.round(at.a), Math.round(at.s)], done: !g.airOps, crashed: !!f.crashed, reason: f.crashReason, run: liftA === null ? null : Math.round(liftA - startA), left: liftA === null ? null : Math.round(rw.length / 2 - liftA), gear: g.plane.gearOut, takeoffs: g.logbook.airlinerTakeoffs };
       // Land: on final, 1.5 km out, then flare onto the runway and brake.
       f.pos.set(rw.x - rw.fx * (rw.length / 2 + 1500), rw.y + 90, rw.z - rw.fz * (rw.length / 2 + 1500));
@@ -145,8 +166,8 @@ try {
     console.log(`  ${city}`, JSON.stringify(r));
     check(`${city}: boarding gives you the airliner at the gate`, r.vehicle === 'airliner' && r.airliner && r.stage0 === 'gate');
     check(`${city}: the throttle does nothing at the gate (the nose is at the terminal)`, r.lockedAtGate);
-    check(`${city}: PUSHBACK pushes the jet back to the taxilane, touching nothing`, r.stage1 === 'push' && r.afterPush.stage === 'taxi' && Math.abs(r.afterPush.s - 122) < 2 && !r.afterPush.crashed, JSON.stringify(r.afterPush));
-    check(`${city}: ... facing the runway's start`, r.facing > 0.95, `${r.facing}`);
+    check(`${city}: PUSHBACK pushes the jet back from the gate onto the pavement, touching nothing`, r.stage1 === 'push' && r.afterPush.stage === 'taxi' && r.afterPush.back > 35 && r.afterPush.paved && !r.afterPush.crashed, JSON.stringify(r.afterPush));
+    check(`${city}: ... not facing away from the way to the runway`, r.facing > -0.3, `${r.facing}, route ${r.routeKm} km`);
     check(`${city}: the taxi route is all pavement and reaches the hold-short bar`, r.taxi.stage === 'hold' && r.taxi.offPavement === 0 && !r.taxi.crashed, JSON.stringify(r.taxi));
     check(`${city}: holding short gets the tower's clearance`, r.cleared === 'lineup', r.cleared);
     check(`${city}: lined up on the runway`, r.lineup === 'roll', r.lineup);

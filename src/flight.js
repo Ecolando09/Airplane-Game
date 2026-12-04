@@ -193,7 +193,7 @@ export class Flight {
     const steps = Math.max(1, Math.ceil((this.speed * dt) / 3));
     for (let i = 0; i < steps; i++) {
       this.pos.addScaledVector(this.vel, dt / steps);
-      if (this.world.hitsObstacle(this.pos, this.plane.radius * 0.5)) return this.crash('Crashed into the city!');
+      if (this.world.hitsObstacle(this.pos, this.collideR ?? this.plane.radius * 0.5)) return this.crash('Crashed into the city!');
     }
 
     // ---- ground contact
@@ -239,7 +239,7 @@ export class Flight {
       this.onGrass = true;
     }
 
-    if (this.world.hitsObstacle(this.pos, this.plane.radius * 0.5)) {
+    if (this.world.hitsObstacle(this.pos, this.collideR ?? this.plane.radius * 0.5)) {
       return this.crash('Crashed into the city!');
     }
   }

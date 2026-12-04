@@ -189,6 +189,10 @@ for r in bld:
             h = max(h, 12)
         BLD.append({'poly': p.simplify(0.5), 'name': nm, 'kind': kind, 'h': round(min(h, 120), 1), 'roof': r['roof_shape'] or '',
                     'colour': r['roof_color'] or '', 'id': r['id']})
+# Things mapped as buildings on a runway or taxiway (antenna huts, signs, an underpass): left out.
+RWY = unary_union([LineString([(rr['p'][i], rr['p'][i + 1]) for i in range(0, len(rr['p']), 2)]).buffer(rr['w'] / 2 + 3) for rr in out['runways']])
+TWY = unary_union([g.buffer(w / 2) for g, w in TAXI]) if TAXI else Polygon()
+BLD = [b for b in BLD if not b['poly'].intersects(RWY) and not (b['poly'].intersects(TWY) and (b['poly'].area < 600 or b['poly'].intersection(TWY).area > 0.3 * b['poly'].area))]
 for b in BLD:
     b['style'] = STYLE.get(b['name'].lower(), '')
 
@@ -222,6 +226,26 @@ for q in gates_raw:
     stands.append({'x': round(cx, 1), 'z': round(cz, 1), 'yaw': round(math.atan2(nx, nz), 3), 'ref': q['ref'], 'wx': round(wall.x, 1), 'wz': round(wall.y, 1),
                    'b': BLD.index(b)})
 out['stands'] = stands
+# Every stand is on pavement (the map's aprons don't always reach the gates): a paved patch
+# from the wall out past the jet's tail where the aprons leave a gap.
+patches = []
+for st in stands:
+    fx, fz = -math.sin(st['yaw']), -math.cos(st['yaw'])
+    rx, rz = -fz, fx
+    corners = [(st['wx'] + fx * a + rx * b, st['wz'] + fz * a + rz * b) for a, b in [(-2, -24), (-2, 24), (-72, 24), (-72, -24)]]
+    # (f points at the building, so the patch runs from the wall back along -f.)
+    patch = Polygon(corners)
+    if PAVED.intersection(patch).area < 0.85 * patch.area:
+        patches.append(patch)
+if patches:
+    merged = unary_union(patches)
+    for q in getattr(merged, 'geoms', [merged]):
+        if q.geom_type == 'Polygon' and q.area > 200:
+            q = q.simplify(1)
+            APRONS.append(q)
+            out['aprons'].append(flat(q.exterior.coords))
+    PAVED = unary_union([PAVED] + patches)
+out['standPatches'] = len(patches)
 # Real jet bridges.
 out['bridges'] = []
 for r in inf:
@@ -232,75 +256,66 @@ for r in inf:
 
 # ---- the walk-in terminal: a rectangle the full depth of the gate-richest building
 def walkin_for(b):
+    """Along a long straight wall with gates in front of it: a rectangle reaching in across the building."""
     p = b['poly']
-    rr = p.minimum_rotated_rectangle
-    cs = list(rr.exterior.coords)[:4]
-    e1 = (cs[1][0] - cs[0][0], cs[1][1] - cs[0][1])
-    e2 = (cs[2][0] - cs[1][0], cs[2][1] - cs[1][1])
-    if math.hypot(*e1) < math.hypot(*e2):
-        e1, e2 = e2, e1
-    Lb, Wb = math.hypot(*e1), math.hypot(*e2)
-    ux, uz = e1[0] / Lb, e1[1] / Lb
-    vx, vz = -uz, ux
-    c = rr.centroid
     mine = [s for s in stands if BLD[s['b']] is b]
-    if len(mine) < 2 or Wb < 24:
+    if len(mine) < 2:
         return None
-    # The airside: the long side with more stands in front of it.
-    side = sum(1 if (s['x'] - c.x) * vx + (s['z'] - c.y) * vz > 0 else -1 for s in mine)
-    if side < 0:
-        vx, vz = -vx, -vz
-    air = [s for s in mine if (s['x'] - c.x) * vx + (s['z'] - c.y) * vz > 0]
-    us = sorted((s['x'] - c.x) * ux + (s['z'] - c.y) * uz for s in air)
-    if not us:
-        return None
-    um = us[len(us) // 2]
-    # The building's width across its length: at each u, the stretch of v inside it.
-    def span(u):
-        a = (c.x + ux * u - vx * 500, c.y + uz * u - vz * 500)
-        b2 = (c.x + ux * u + vx * 500, c.y + uz * u + vz * 500)
-        cut = p.intersection(LineString([a, b2]))
-        segs = []
-        for sg in getattr(cut, 'geoms', [cut]):
-            if sg.geom_type == 'LineString' and sg.length > 1:
-                vs = [(x - c.x) * vx + (z - c.y) * vz for x, z in sg.coords]
-                segs.append((min(vs), max(vs)))
-        return segs
-    want = 210 if len(air) >= 5 and Lb > 230 else 110
-    for Lw in [want, 180, 150, 120, 100, 80]:
-        if Lw > Lb - 6:
+    pts = list(p.exterior.coords)
+    best = None
+    for k in range(len(pts) - 1):
+        (ax, az), (bx, bz) = pts[k], pts[k + 1]
+        L = math.hypot(bx - ax, bz - az)
+        if L < 70:
             continue
-        for shift in [0, 25, -25, 50, -50, 80, -80, 120, -120]:
-            u0 = max(-Lb / 2 + Lw / 2 + 2, min(Lb / 2 - Lw / 2 - 2, um + shift))
-            # Common stretch of building at every u along the rectangle (the body, not the wings).
-            lo, hi = -1e9, 1e9
-            ok = True
-            ref = None
-            for k in range(int(Lw // 5) + 1):
-                u = u0 - Lw / 2 + k * Lw / int(Lw // 5)
-                segs = span(u)
-                if not segs:
-                    ok = False
-                    break
-                if ref is None:
-                    ref = max(segs, key=lambda q: q[1] - q[0])
-                sg = min(segs, key=lambda q: abs((q[0] + q[1]) / 2 - (ref[0] + ref[1]) / 2))
-                lo, hi = max(lo, sg[0]), min(hi, sg[1])
-            if not ok or hi - lo < 24:
+        ux, uz = (bx - ax) / L, (bz - az) / L
+        # Inward normal.
+        vx, vz = -uz, ux
+        mx, mz = (ax + bx) / 2, (az + bz) / 2
+        if not p.contains(Point(mx + vx * 2, mz + vz * 2)):
+            vx, vz = -vx, -vz
+        # Stands in front of this wall (outside it, within 45 m, along its length).
+        front = [s for s in mine if -45 < (s['x'] - mx) * vx + (s['z'] - mz) * vz < -8 and abs((s['x'] - mx) * ux + (s['z'] - mz) * uz) < L / 2]
+        if not front:
+            continue
+        for Lw in [210, 180, 150, 120, 100, 80]:
+            if Lw > L - 8:
                 continue
-            v1 = hi - 0.4
-            v0 = max(lo + 0.4, v1 - 80)
-            depth = v1 - v0
-            pts = [(c.x + ux * u + vx * v, c.y + uz * u + vz * v) for u, v in [(u0 - Lw / 2, v0), (u0 + Lw / 2, v0), (u0 + Lw / 2, v1), (u0 - Lw / 2, v1)]]
-            rect = Polygon(pts)
+            us = sorted((s['x'] - mx) * ux + (s['z'] - mz) * uz for s in front)
+            um = max(-L / 2 + Lw / 2 + 2, min(L / 2 - Lw / 2 - 2, us[len(us) // 2]))
+            # How deep the building is behind this stretch of wall (the least of it).
+            depth = 1e9
+            for q in range(int(Lw // 6) + 1):
+                u = um - Lw / 2 + q * Lw / int(Lw // 6)
+                ox, oz = mx + ux * u + vx * 0.5, mz + uz * u + vz * 0.5
+                cut = p.intersection(LineString([(ox, oz), (ox + vx * 200, oz + vz * 200)]))
+                seg = None
+                for sg in getattr(cut, 'geoms', [cut]):
+                    if sg.geom_type == 'LineString' and sg.length > 0.5 and Point(sg.coords[0]).distance(Point(ox, oz)) < 1.5:
+                        seg = sg
+                if seg is None:
+                    depth = 0
+                    break
+                depth = min(depth, seg.length)
+            if depth < 20:
+                continue
+            D = min(depth, 80)
+            # v (the layout's) runs from the landside (deep inside) to the airside (this wall): -inward.
+            cx = mx + ux * um + vx * (0.5 + D / 2)
+            cz = mz + uz * um + vz * (0.5 + D / 2)
+            rect = Polygon([(cx + ux * a + vx * c, cz + uz * a + vz * c) for a, c in [(-Lw / 2, -D / 2), (Lw / 2, -D / 2), (Lw / 2, D / 2), (-Lw / 2, D / 2)]])
             if not p.buffer(2).contains(rect):
                 continue
-            gates = [s for s in air if abs((s['x'] - c.x) * ux + (s['z'] - c.y) * uz - u0) < Lw / 2 - 6 and (s['x'] - c.x) * vx + (s['z'] - c.y) * vz > v1 + 10]
-            if len(gates) >= 1:
-                mx, mz = c.x + ux * u0 + vx * (v0 + v1) / 2, c.y + uz * u0 + vz * (v0 + v1) / 2
-                return {'x': round(mx, 1), 'z': round(mz, 1), 'ux': round(ux, 5), 'uz': round(uz, 5), 'vx': round(vx, 5), 'vz': round(vz, 5),
-                        'len': Lw, 'depth': round(depth, 1), 'b': BLD.index(b), 'rect': rect, 'stands': [stands.index(s) for s in gates]}
-    return None
+            gates = [s for s in front if abs((s['x'] - mx) * ux + (s['z'] - mz) * uz - um) < Lw / 2 - 6]
+            if not gates:
+                continue
+            score = len(gates) * 1000 + Lw + D
+            if best is None or score > best[0]:
+                best = (score, {'x': round(cx, 1), 'z': round(cz, 1), 'ux': round(ux, 5), 'uz': round(uz, 5), 'vx': round(-vx, 5), 'vz': round(-vz, 5),
+                                'len': Lw, 'depth': round(D, 1), 'b': BLD.index(b), 'rect': rect, 'stands': [stands.index(s) for s in gates]})
+            break
+    return best[1] if best else None
+
 
 pref = CFG.get('walkinBuilding', '').lower()
 cands = sorted(FRONTS, key=lambda b: (b['name'].lower() != pref, -sum(1 for s in stands if BLD[s['b']] is b)))
@@ -331,12 +346,17 @@ if not walk and APRONS:
         far = Point(mx, mz).distance(LineString([(RX - FX * RL, RZ - FZ * RL), (RX + FX * RL, RZ + FZ * RL)]))
         Lw = min(110, L - 10)
         depth = 34
-        cx, cz = mx + nx * (depth / 2 + 2), mz + nz * (depth / 2 + 2)
-        rect = Polygon([(cx + ux * u + nx * v, cz + uz * u + nz * v) for u, v in [(-Lw / 2, -depth / 2), (Lw / 2, -depth / 2), (Lw / 2, depth / 2), (-Lw / 2, depth / 2)]])
-        clash = sum(b['poly'].intersection(rect).area for b in BLD) + PAVED.intersection(rect).area
-        score = clash * 10 - far
-        if best is None or score < best[0]:
-            best = (score, cx, cz, ux, uz, nx, nz, Lw, depth, rect, mx, mz)
+        # Step back from the apron's edge until it's clear of the taxiways (by 20 m).
+        for off in [2, 12, 24, 36, 50]:
+            cx, cz = mx + nx * (depth / 2 + off), mz + nz * (depth / 2 + off)
+            rect = Polygon([(cx + ux * u + nx * v, cz + uz * u + nz * v) for u, v in [(-Lw / 2, -depth / 2), (Lw / 2, -depth / 2), (Lw / 2, depth / 2), (-Lw / 2, depth / 2)]])
+            if rect.distance(TWY) < 20 or rect.intersects(RWY):
+                continue
+            clash = sum(b['poly'].intersection(rect).area for b in BLD) + PAVED.intersection(rect).area
+            score = clash * 10 - far + off * 20
+            if best is None or score < best[0]:
+                best = (score, cx, cz, ux, uz, nx, nz, Lw, depth, rect, mx - nx * 0 + nx * (off - 2), mz + nz * (off - 2))
+            break
     if best:
         _, cx, cz, ux, uz, nx, nz, Lw, depth, rect, mx, mz = best
         # Stands on the apron in front of it (v points from the landside to the airside).
@@ -347,6 +367,13 @@ if not walk and APRONS:
             made.append({'x': round(sx, 1), 'z': round(sz, 1), 'yaw': round(math.atan2(-nx, -nz), 3), 'ref': f'{k + 1}', 'wx': round(mx + ux * u, 1), 'wz': round(mz + uz * u, 1), 'b': -1})
         for st in made:
             stands.append(st)
+            sfx, sfz = -math.sin(st['yaw']), -math.cos(st['yaw'])
+            srx, srz = -sfz, sfx
+            patch = Polygon([(st['wx'] + sfx * a + srx * b2, st['wz'] + sfz * a + srz * b2) for a, b2 in [(-2, -24), (-2, 24), (-72, 24), (-72, -24)]])
+            if PAVED.intersection(patch).area < 0.85 * patch.area:
+                APRONS.append(patch)
+                out['aprons'].append(flat(patch.exterior.coords))
+                PAVED = unary_union([PAVED, patch])
         walk = {'x': round(cx, 1), 'z': round(cz, 1), 'ux': round(ux, 5), 'uz': round(uz, 5), 'vx': round(-nx, 5), 'vz': round(-nz, 5), 'len': Lw, 'depth': depth,
                 'b': -1, 'rect': rect, 'stands': [stands.index(s) for s in made], 'built': True}
         # Real buildings it stands on are left out.
@@ -357,7 +384,18 @@ if walk:
     rect = walk.pop('rect')
     if walk['b'] >= 0:
         b = BLD[walk['b']]
-        rest = b['poly'].difference(rect.buffer(0.2))
+        # An open passage from the walk-in's landside doors out through the rest of the
+        # building (where the building is deeper than the walk-in), so the doors open outside.
+        ux, uz, vx, vz = walk['ux'], walk['uz'], walk['vx'], walk['vz']
+        far = 0
+        for x, z in b['poly'].exterior.coords:
+            far = max(far, -((x - walk['x']) * vx + (z - walk['z']) * vz))
+        L2 = walk['len'] / 2
+        D2 = walk['depth'] / 2
+        strip = Polygon([(walk['x'] + ux * a + vx * c, walk['z'] + uz * a + vz * c) for a, c in [(-L2, -D2 + 1), (L2, -D2 + 1), (L2, -far - 8), (-L2, -far - 8)]])
+        # (and the bits of building just outside its airside wall, so its gates open onto the apron)
+        air = Polygon([(walk['x'] + ux * a + vx * c, walk['z'] + uz * a + vz * c) for a, c in [(-L2, D2 - 1), (L2, D2 - 1), (L2, D2 + 30), (-L2, D2 + 30)]])
+        rest = b['poly'].difference(rect.buffer(0.2)).difference(strip).difference(air)
         b['rest'] = [p for p in getattr(rest, 'geoms', [rest]) if p.geom_type == 'Polygon' and p.area > 20]
         walk['name'] = b['name']
     else:
@@ -463,6 +501,56 @@ for ln in (getattr(net, 'geoms', [net]) if net is not None else []):
         if i != j:
             edges.append([i, j, round(math.dist((x0, z0), (x1, z1)), 1)])
 out['net'] = {'nodes': nodes, 'edges': edges}
+# The biggest connected piece of the network (the hold point must be on it).
+adj = [[] for _ in nodes]
+for i, j, l in edges:
+    adj[i].append(j)
+    adj[j].append(i)
+comp = [-1] * len(nodes)
+sizes = []
+for i0 in range(len(nodes)):
+    if comp[i0] >= 0 or not adj[i0]:
+        continue
+    c = len(sizes)
+    stack = [i0]
+    comp[i0] = c
+    n = 0
+    while stack:
+        i = stack.pop()
+        n += 1
+        for j in adj[i]:
+            if comp[j] < 0:
+                comp[j] = c
+                stack.append(j)
+    sizes.append(n)
+main_comp = max(range(len(sizes)), key=lambda c: sizes[c]) if sizes else -1
+# Paved links where the map leaves a gap between a stand's pushback spot and the taxiways
+# (an apron that isn't mapped right up to the taxiway): a short taxiway, joined to the network.
+links = 0
+for st in stands:
+    fx, fz = -math.sin(st['yaw']), -math.cos(st['yaw'])
+    px, pz = st['x'] - fx * 43, st['z'] - fz * 43
+    best = None
+    for i, (nx, nz) in enumerate(nodes):
+        if comp[i] != main_comp:
+            continue
+        d = math.hypot(nx - px, nz - pz)
+        if d < 220 and (best is None or d < best[0]):
+            seg = LineString([(px, pz), (nx, nz)])
+            if not seg.intersects(BLD_UNION):
+                best = (d, i, seg)
+    if not best:
+        continue
+    d, i, seg = best
+    gap = seg.difference(PAVED).length
+    if gap < 8:
+        continue
+    j = node(px, pz)
+    comp.append(main_comp) if j >= len(comp) else None
+    edges.append([j, i, round(d, 1)])
+    out['taxiways'].append({'p': flat(seg.coords), 'w': 23.0, 'link': True})
+    links += 1
+out['links'] = links
 start = (RX - FX * (RL / 2 - 70), RZ - FZ * (RL / 2 - 70))
 hold = None
 best = None
@@ -470,7 +558,7 @@ for i, (x, z) in enumerate(nodes):
     ox, oz = x - RX, z - RZ
     along = ox * FX + oz * FZ
     across = -ox * FZ + oz * FX
-    if 55 <= abs(across) <= 160 and -RL / 2 - 60 <= along <= -RL / 2 + 450:
+    if comp[i] == main_comp and 55 <= abs(across) <= 160 and -RL / 2 - 60 <= along <= -RL / 2 + 450:
         d = math.hypot(x - start[0], z - start[1])
         if best is None or d < best:
             best, hold = d, i

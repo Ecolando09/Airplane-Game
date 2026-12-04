@@ -26,7 +26,7 @@ try {
     const trip = g.trip;
     const out = { steps: [] };
     const at = (u, v) => {
-      const p = ap.toWorld(ap.tu(u), ap.tv(v));
+      const p = ap.termWorld(u, v);
       walk.place(new T(p.x, ap.y, p.z), 0, null);
       walk.onGround = true;
       walk.vel.set(0, 0, 0);
@@ -35,7 +35,7 @@ try {
     };
     const strip = () => [...document.querySelectorAll('#tripStrip span')].findIndex((s) => s.classList.contains('now'));
     const walkTo = (u, v, secs = 6) => {
-      const p = ap.toWorld(ap.tu(u), ap.tv(v));
+      const p = ap.termWorld(u, v);
       for (let i = 0; i < secs * 60; i++) {
         walk.yaw = Math.atan2(-(p.x - walk.pos.x), -(p.z - walk.pos.z));
         walk.update(1 / 60, { pitch: Math.hypot(p.x - walk.pos.x, p.z - walk.pos.z) > 0.4 ? 1 : 0, roll: 0, yaw: 0, brake: false, run: false });

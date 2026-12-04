@@ -293,40 +293,48 @@ export class Props {
     const w = this.world;
     const ap = w.airport;
     if (!ap) return;
-    const L = ap.L;
-    const spot = (a, s, da, ds, kind, tint = LEGO.white) => {
-      const p = ap.toWorld(a, s);
-      return { kind, x: p.x, z: p.z, yaw: ap.yaw(da, ds), tint };
-    };
+    const d = ap.data;
+    const add = (o) => this.items.push(o);
+    // The small planes, fuel trucks and emergency vehicles that were beside the runway, if
+    // they're now on a taxiway or in a building: to tie-downs, the fuel tanks, the fire station.
+    const ties = d.tiedowns.length ? d.tiedowns : d.helipads;
+    const fire = d.buildings.find((b) => b.k === 'fire');
+    const fireAt = fire ? { x: fire.all[0], z: fire.all[1] } : ties[0];
+    const tank = d.tanks[0];
     let tie = 0;
     let truck = 0;
     let em = 0;
     for (const it of this.items) {
       if (!/^(plane|tanker|police|ambulance|firetruck)$/.test(it.kind)) continue;
-      if (!w.inAirport(it.x, it.z, 12) && !ap.pavedAt(it.x, it.z)) continue;
+      if (!w.inAirport(it.x, it.z) && !ap.pavedAt(it.x, it.z)) continue;
       let to;
-      if (it.kind === 'plane') to = L.tiedowns[tie++ % L.tiedowns.length];
-      else if (it.kind === 'tanker') to = { a: (L.tanks[0]?.a ?? L.a0) + 14 - truck++ * 9, s: 214 };
-      else to = { a: (L.fire?.a ?? L.a0) - 7 + em++ * 7, s: 208 };
-      const q = spot(to.a, to.s, 0, -1, it.kind);
-      Object.assign(it, { x: q.x, z: q.z, yaw: q.yaw });
+      if (it.kind === 'plane' && ties.length) to = ties[tie++ % ties.length];
+      else if (it.kind === 'tanker' && tank) to = { x: tank.x + tank.r + 8 + truck++ * 9, z: tank.z };
+      else if (fireAt) to = { x: fireAt.x + 14 + em++ * 7, z: fireAt.z + 14 };
+      if (to) Object.assign(it, { x: to.x, z: to.z, yaw: 0 });
     }
-    const add = (o) => this.items.push(o);
     // Helicopters on the airport's helipads, in assorted colours.
     const heliTints = [LEGO.red, LEGO.yellow, LEGO.white, LEGO.blue];
-    L.pads.forEach((p, k) => add(spot(p.a, p.s, -1, 0, 'heli', heliTints[k % heliTints.length])));
-    // Jets at the stands: a boardable one where there's a gate for it, parked ones in other colours.
+    d.helipads.forEach((p, k) => add({ kind: 'heli', x: p.x, z: p.z, yaw: k * 0.7, tint: heliTints[k % heliTints.length] }));
+    // Jets at the real stands: the boardable ones at the walk-in terminal's gates, parked ones in other colours.
     const OTHERS = ['jetliner', 'jetliner2', 'jetliner3'];
-    L.stands.forEach((st, k) => add(spot(st.a, L.standS, 0, 1, st.board ? 'airliner' : OTHERS[k % OTHERS.length])));
-    // Ground vehicles by the stands, and cars in the car park.
-    const few = w.light;
-    L.stands.forEach((st, k) => {
-      add(spot(st.a + 15, 150, 0, 1, 'tug'));
-      if (k === 0 || !few) add(spot(st.a - 17, 128, 1, 0, k % 2 ? 'stairs' : 'pushback'));
+    const cap = w.light ? 40 : 150;
+    ap.stands.forEach((st, k) => {
+      if (st.board || k < cap) add({ kind: st.board ? 'airliner' : OTHERS[k % OTHERS.length], x: st.x, z: st.z, yaw: st.yaw, tint: LEGO.white });
     });
-    if (!few) {
-      const cars = ['car', 'suv', 'van', 'car', 'pickup', 'car'];
-      cars.forEach((kind, k) => add(spot(L.a0 - L.term.half + 6 + k * 8.1, k % 2 ? 285 : 271, 0, k % 2 ? -1 : 1, kind, TINTS[(k * 3) % TINTS.length])));
+    // Ground vehicles beside the stands (on the pavement).
+    let n = 0;
+    for (const st of ap.stands) {
+      if (n >= (w.light ? 8 : 40)) break;
+      const fx = -Math.sin(st.yaw);
+      const fz = -Math.cos(st.yaw);
+      const rx = -fz;
+      const rz = fx;
+      const tug = { x: st.x - fx * 6 + rx * 19, z: st.z - fz * 6 + rz * 19 };
+      if (ap.pavedAt(tug.x, tug.z)) add({ kind: 'tug', ...tug, yaw: st.yaw, tint: LEGO.white });
+      const other = { x: st.x - fx * 30 - rx * 18, z: st.z - fz * 30 - rz * 18 };
+      if (ap.pavedAt(other.x, other.z)) add({ kind: n % 2 ? 'stairs' : 'pushback', ...other, yaw: st.yaw + Math.PI / 2, tint: LEGO.white });
+      n++;
     }
     // One beside the city's own helipad (your copter starts on the pad): a news one at a TV station's pad.
     const hp = w.data.helipad;

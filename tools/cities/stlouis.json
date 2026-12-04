@@ -130,5 +130,8 @@
     "sentinel-s2-l2a-cogs/15/S/YC/2026/9/S2C_15SYC_20260901_0_L2A",
     "sentinel-s2-l2a-cogs/15/S/YC/2025/9/S2C_15SYC_20250906_0_L2A"
   ],
-  "maxBuildings": 240000
+  "maxBuildings": 240000,
+  "airportStyles": {
+    "Terminal 1": "vault"
+  }
 }

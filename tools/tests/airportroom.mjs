@@ -27,7 +27,7 @@ const intoTerminal = (p) => p.evaluate(() => {
   const ap = g.world.airport;
   const { walk } = g.bot();
   walk.setSize(0.125);
-  const q = ap.toWorld(ap.tu(-18), ap.tv(4.4));
+  const q = ap.termWorld(-18, 4.4);
   walk.place(new walk.pos.constructor(q.x, ap.y, q.z), 0, null);
   walk.onGround = true;
   g.updateAirportPrompt(1 / 60);
@@ -45,7 +45,7 @@ try {
       const g = window.__game;
       const ap = g.world.airport;
       const k = ap.stations.kiosks[0];
-      const q = ap.toWorld(ap.tu(k.u), ap.tv(k.v));
+      const q = ap.termWorld(k.u, k.v);
       g.bot().walk.place(new g.flight.pos.constructor(q.x, ap.y, q.z), 0, null);
       g.updateAirportPrompt(1 / 60);
       g.action();

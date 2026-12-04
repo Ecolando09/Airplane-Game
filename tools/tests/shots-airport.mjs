@@ -21,13 +21,13 @@ try {
         const g = window.__game;
         g.start(false);
         const ap = g.world.airport;
-        const L = ap.L;
-        const y = ap.y;
-        const at = (a, s, h) => ({ ...ap.toWorld(a, s), y: y + h });
+        const tf = ap.tf;
+        const y = tf.y;
+        const at = (p, h) => ({ ...p, y: y + h });
         return {
-          above: [at(L.a0 - 60, -260, 420), at(L.a0, 180, 0)],
-          apron: [at(L.a0 - 140, 110, 30), at(L.a0 + 20, 220, 5)],
-          front: [at(L.a0 + 60, 330, 25), at(L.a0, 220, 6)],
+          above: [at(ap.landside(-tf.half, 500), 420), at(ap.termWorld(0, 42), 0)],
+          apron: [at(ap.landside(-tf.half - 60, -110), 30), at(ap.termWorld(20, 30), 5)],
+          front: [at(ap.landside(tf.half * 0.6, 90), 25), at(ap.termWorld(0, 10), 6)],
         };
       });
       const shots = night ? ['apron'] : ['above', 'apron', 'front'];

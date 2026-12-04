@@ -165,5 +165,8 @@
     "sentinel-s2-l2a-cogs/10/S/EG/2026/7/S2A_10SEG_20260714_0_L2A",
     "sentinel-s2-l2a-cogs/10/S/EG/2025/9/S2B_10SEG_20250923_0_L2A"
   ],
-  "maxBuildings": 236000
+  "maxBuildings": 236000,
+  "airportStyles": {
+    "International Terminal Main Hall": "curved"
+  }
 }

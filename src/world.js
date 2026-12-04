@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { LEGO, legoMaterial, isLego } from './lego.js';
 import { buildLandmark } from './landmarks.js';
 import { Bridges } from './bridges.js';
-import { planAirport, flattenCampus, inCampus, toWorld, drawAirportMap, Airport } from './airport.js';
+import { AirportPlan, drawAirportMap, Airport } from './airport.js';
 
 const CHUNK = 1600; // meters per culling chunk
 const GRID = 200; // meters per collision cell
@@ -77,7 +77,7 @@ export class World {
     this.landmarks = data.landmarks.map((l) => ({ ...l, y: this.heightAt(l.x, l.z) }));
     this.locators = this._buildLocators(data.locators || []);
     // The airport last, so its colliders are numbered after everything above (rooms share the numbers).
-    this.airport = new Airport(this);
+    this.airport = this.airportPlan ? new Airport(this, this.data.airportReal, this.airportPlan) : null;
   }
 
   // ---------------------------------------------------------------- airport site
@@ -87,18 +87,71 @@ export class World {
    * numbers, so a room's knocked-down buildings line up across game versions.
    */
   _planAirport() {
-    this.airportSite = planAirport(this, this.city);
-    this._hOld = Float32Array.from(this.h); // the ground before the campus was flattened (for placing props as before)
-    flattenCampus(this, this.airportSite);
-    const site = this.airportSite;
-    const c = toWorld(site, (site.rect.a0 + site.rect.a1) / 2, site.rect.s1 / 2);
-    this._dry(c.x, c.z, Math.hypot(site.rect.a1 - site.rect.a0, site.rect.s1) / 2 + 20, (x, z) => inCampus(site, x, z, 10));
+    this._hOld = Float32Array.from(this.h); // the ground before the airport was flattened (for placing props as before)
     this._cleared = new Map(); // the left-out buildings and trees, by grid cell (for placing props as before)
+    const d = this.data.airportReal;
+    this.airportPlan = d ? new AirportPlan(d) : null;
+    if (!d) return;
+    // The walk-in terminal's floor: the ground flattened under it and around its doors.
+    const w = d.walkin;
+    if (w) {
+      let sum = 0;
+      let k = 0;
+      for (let u = -w.len / 2; u <= w.len / 2; u += 10) {
+        for (let v = -w.depth / 2; v <= w.depth / 2; v += 10) {
+          sum += this._rawHeight(w.x + w.ux * u + w.vx * v, w.z + w.uz * u + w.vz * v);
+          k++;
+        }
+      }
+      const y = sum / k;
+      const { n } = this;
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          const x = -this.halfX + i * this.dx - w.x;
+          const z = -this.halfZ + j * this.dz - w.z;
+          const u = Math.abs(x * w.ux + z * w.uz) - w.len / 2 - 10 - this.dx;
+          const v = Math.abs(x * w.vx + z * w.vz) - w.depth / 2 - 30 - this.dz;
+          const t = smoothstep(0, 150, Math.max(u, v, 0));
+          if (t < 1) this.h[j * n + i] = y * (1 - t) + this.h[j * n + i] * t;
+        }
+      }
+    }
+    // The airport is dry land (aprons on fill in the sea, a creek in a culvert).
+    for (const r of d.boundary) {
+      let minx = Infinity;
+      let maxx = -Infinity;
+      let minz = Infinity;
+      let maxz = -Infinity;
+      for (let i = 0; i < r.length; i += 2) {
+        minx = Math.min(minx, r[i]);
+        maxx = Math.max(maxx, r[i]);
+        minz = Math.min(minz, r[i + 1]);
+        maxz = Math.max(maxz, r[i + 1]);
+      }
+      const plan = this.airportPlan;
+      this._dry((minx + maxx) / 2, (minz + maxz) / 2, Math.hypot(maxx - minx, maxz - minz) / 2, (x, z) => plan.paved(x, z, 25) || plan.building(x, z));
+    }
   }
 
-  /** Is (x, z) on the airport's campus? */
-  inAirport(x, z, pad = 0) {
-    return inCampus(this.airportSite, x, z, pad);
+  /** Inside one of the airport's buildings (map buildings and trees there are left out)? */
+  inAirport(x, z) {
+    return !!this.airportPlan?.building(x, z);
+  }
+
+  /** A map building's outline: left out when its middle or most of its corners are in an airport building or on its pavement. */
+  _airportClearsPoly(p, minx, minz, maxx, maxz) {
+    if (!this.airportPlan) return false;
+    if (this._airportClears((minx + maxx) / 2, (minz + maxz) / 2)) return true;
+    let n = 0;
+    let k = 0;
+    for (let i = 0; i < p.length; i += 2, k++) if (this._airportClears(p[i], p[i + 1])) n++;
+    return n * 2 > k;
+  }
+
+  /** Is a map building or tree at (x, z) left out for the airport (in an airport building, or on its pavement)? */
+  _airportClears(x, z, pad = 0) {
+    const p = this.airportPlan;
+    return !!p && (p.building(x, z) || p.paved(x, z, pad));
   }
 
   /** A map building or tree left out because it stood on the airport's site: it keeps its number. */
@@ -308,7 +361,22 @@ export class World {
 
   /** On the runway, a taxiway or an apron (a plane rolls freely; on grass it slows). */
   isOnPavement(x, z) {
-    return this.isOnRunway(x, z) || !!this.airport?.pavedAt(x, z);
+    return this.isOnRunway(x, z) || !!this.airportPlan?.paved(x, z, 5) || this._onRoute(x, z); // (a little forgiving at the edges)
+  }
+
+  /** On the taxi route the game is guiding a jet along (it counts as pavement, where the map has gaps). */
+  _onRoute(x, z) {
+    const r = this.taxiRoute;
+    if (!r) return false;
+    for (let i = 1; i < r.length; i++) {
+      const [ax, az] = r[i - 1];
+      const [bx, bz] = r[i];
+      const ex = bx - ax;
+      const ez = bz - az;
+      const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
+      if (Math.hypot(x - (ax + ex * t), z - (az + ez * t)) < 25) return true; // (a jet turns wide: half its wingspan and a bit)
+    }
+    return false;
   }
 
   isOnRunway(x, z) {
@@ -392,7 +460,7 @@ export class World {
       }
     }
     g.setLineDash([]);
-    if (this.airportSite) drawAirportMap(g, this.airportSite, (x, z) => [(x + this.halfX) * sx, (z + this.halfZ) * sz]);
+    if (this.data.airportReal) drawAirportMap(g, this.data.airportReal, (x, z) => [(x + this.halfX) * sx, (z + this.halfZ) * sz]);
     return cv;
   }
 
@@ -482,7 +550,8 @@ export class World {
     this.scene.add(mesh);
     this.meshes.push(mesh);
 
-    // Hangar row and windsock-style beacon so the airport reads from the air.
+    // A beacon so the runway reads from the air (where there's no real airport around it).
+    if (this.data.airportReal) return;
     const beacon = new THREE.Mesh(
       new THREE.CylinderGeometry(1.5, 2, 18, 8),
       legoMaterial({ color: LEGO.orange, studs: 0.8 })
@@ -559,7 +628,7 @@ export class World {
     for (const [x, z, w, d, h, ang, house] of this.data.boxes) {
       const c = Math.cos(ang);
       const s = Math.sin(ang);
-      if (this.inAirport(x, z)) {
+      if (this._airportClears(x, z)) {
         const R = Math.hypot(w, d) / 2;
         const base = this._legacyHeight(x, z) - 1;
         this._clearCollider({ t: 'box', x, z, c, s, hw: w / 2, hd: d / 2, base, top: base + 1 + h + (house ? Math.min(w, d) * 0.42 : 0) },
@@ -618,7 +687,7 @@ export class World {
       }
       const base = gmin - 1;
       const top = gmax + h;
-      if (this.inAirport((minx + maxx) / 2, (minz + maxz) / 2)) {
+      if (this._airportClearsPoly(p, minx, minz, maxx, maxz)) {
         this._clearCollider({ t: 'poly', p, top: this._legacyHeight(p[0], p[1]) + h, base, minx, minz, maxx, maxz },
           minx + this.halfX, minz + this.halfZ, maxx + this.halfX, maxz + this.halfZ);
         r();
@@ -693,7 +762,7 @@ export class World {
       const k = this._chunkKey(x, z);
       if (!chunks.has(k)) chunks.set(k, { trunk: [], round: [], pine: [] });
       const ch = chunks.get(k);
-      if (this.inAirport(x, z)) {
+      if (this._airportClears(x, z, 25)) { // (airfields keep trees well clear of the pavement)
         const y0 = this._legacyHeight(x, z) - 0.5;
         r(); // (keeps the random colours of the trees after it the same)
         r();
@@ -806,7 +875,9 @@ export class World {
     const back = rw.length / 2 - 40;
     // Well off to the side of the runway's far end, out of the takeoff view.
     // (On the other side from the airport, which sits on the right in some cities.)
-    const side = (rw.width / 2 + 120) * (this.airportSite?.side === 1 ? -1 : 1);
+    let side = rw.width / 2 + 120;
+    const busy = (sd) => this._airportClears(rw.x - rw.fx * back - rw.fz * sd, rw.z - rw.fz * back + rw.fx * sd, 20);
+    if (busy(side) && !busy(-side)) side = -side; // (on the side away from the taxiway)
     spots.push({ x: rw.x - rw.fx * back - rw.fz * side, z: rw.z - rw.fz * back + rw.fx * side, r: 0 });
     for (const sp of spots) this.toilets.push(this.addToilet(sp).at);
   }

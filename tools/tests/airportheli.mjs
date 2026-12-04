@@ -26,7 +26,7 @@ try {
       const ap = w.airport;
       const { props } = g.bot();
       const helis = props.items.filter((x) => x.kind === 'heli');
-      const onPads = helis.filter((h) => ap.L.pads.some((p) => { const q = ap.toWorld(p.a, p.s); return Math.hypot(q.x - h.x, q.z - h.z) < 3; })).length;
+      const onPads = helis.filter((h) => ap.data.helipads.some((p) => Math.hypot(p.x - h.x, p.z - h.z) < 3)).length;
       const hp = w.data.helipad;
       const byPad = props.items.find((x) => x.kind === padKind);
       const padDist = byPad && hp ? Math.hypot(byPad.x - hp.x, byPad.z - hp.z) : null;

@@ -33,8 +33,8 @@ try {
     const door = ap.doors[0];
     const tryWalk = (size) => {
       walk.setSize(size);
-      const p0 = ap.toWorld(door.a, door.s + 10);
-      const p1 = ap.toWorld(door.a, door.s - 10);
+      const p0 = ap.landside(door.u, 10);
+      const p1 = ap.landside(door.u, -10);
       walk.place(new T(p0.x, ap.y, p0.z), Math.atan2(-(p1.x - p0.x), -(p1.z - p0.z)), null);
       walk.onGround = true;
       for (let i = 0; i < 60 * 8; i++) {
@@ -48,7 +48,7 @@ try {
     out.mini = tryWalk(0.125);
     // Inside as Mini: walking speed is capped.
     let vmax = 0;
-    const p0 = ap.toWorld(ap.tu(10), ap.tv(28));
+    const p0 = ap.termWorld(10, 28);
     walk.place(new T(p0.x, ap.y, p0.z), 0, null);
     walk.onGround = true;
     for (let i = 0; i < 120; i++) {
@@ -81,10 +81,10 @@ try {
     const cam = g.camera.position;
     const ct = ap.toTerm(cam.x, cam.z);
     out.cam = { u: +ct.u.toFixed(1), v: +ct.v.toFixed(1), y: +(cam.y - ap.y).toFixed(1) };
-    out.camInside = Math.abs(ct.u) < ap.L.term.half && ct.v > 16 && ct.v < 42 && cam.y - ap.y < 8;
+    out.camInside = Math.abs(ct.u) < ap.tf.half && ct.v > 16 && ct.v < 42 && cam.y - ap.y < 8;
     // GO MINI by the door for a 1x robot outside.
     walk.setSize(1);
-    const q = ap.toWorld(door.a, door.s + 12);
+    const q = ap.landside(door.u, 12);
     walk.place(new T(q.x, ap.y, q.z), 0, null);
     walk.onGround = true;
     g.updateAirportPrompt(1 / 60);
@@ -94,8 +94,8 @@ try {
     // A plane flown at the terminal roof crashes.
     g.start(false);
     const f = g.flight;
-    const roof = ap.toWorld(ap.tu(0), ap.tv(21));
-    const from = ap.toWorld(ap.tu(0), ap.tv(-150));
+    const roof = ap.termWorld(0, 21);
+    const from = ap.landside(0, 150);
     f.pos.set(from.x, ap.y + 9, from.z);
     f.quat.setFromAxisAngle(new T(0, 1, 0), Math.atan2(-(roof.x - from.x), -(roof.z - from.z)));
     f.onGround = false;
