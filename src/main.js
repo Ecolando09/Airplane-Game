@@ -1160,7 +1160,8 @@ function drawMinimap() {
   // Pins (address, Denny's) and the runway; arrows at the edge when off the map.
   // (During a Beer Run shift only the delivery target is marked.)
   const pins = [...(play() ? [] : [...world.locators.map((l) => ({ x: l.x, z: l.z, color: '#' + l.color.toString(16).padStart(6, '0'), name: l.name })),
-    { ...(world.airport ? world.airport.pinPos() : { x: rw.x, z: rw.z }), color: '#1b2a34', name: 'Airport' }]), ...pings.map((pg) => ({ x: pg.x, z: pg.z, color: pg.color, name: `📍 ${pg.name}` }))];
+    { ...(world.airport ? world.airport.pinPos() : { x: rw.x, z: rw.z }), color: '#1b2a34', name: 'Airport' },
+    ...(train && !trainOn ? [{ x: train.stations[0].entrance.x, z: train.stations[0].entrance.z, color: '#1d6fd8', name: '🚆 Train' }] : [])]), ...pings.map((pg) => ({ x: pg.x, z: pg.z, color: pg.color, name: `📍 ${pg.name}` }))];
   mctx.font = '700 14px system-ui, sans-serif';
   for (const pin of pins) {
     let [x, y] = toMap(pin.x, pin.z);
@@ -1590,7 +1591,7 @@ function airborneRestart() {
   boosterLevel = 0;
 }
 
-function start(airborne, { lesson = false, roomGame = false } = {}) {
+function start(airborne, { lesson = false, roomGame = false, noLesson = false } = {}) {
   // Runs inside the tap, so the motion-sensor permission prompt is allowed here.
   if (input.isTouch) input.setTilt(phoneSteering === 'tilt').then((on) => on && !isBot && !coach && message('Tilt to steer — tap CENTER to re-center', 3));
   leaveBot();
@@ -1671,7 +1672,7 @@ function start(airborne, { lesson = false, roomGame = false } = {}) {
   try {
     seen = !!localStorage.getItem('legosky.lesson');
   } catch {}
-  if (lesson || (!seen && !airborne && !flight.isCar && !new URLSearchParams(location.search).has('debug'))) return startCoach(); // (the flying lesson is for flying)
+  if (lesson || (!seen && !noLesson && !airborne && !flight.isCar && !new URLSearchParams(location.search).has('debug'))) return startCoach(); // (the flying lesson is for flying)
   if (coach) endCoach(false);
   message(airborne ? `Welcome to ${data.name.split(',')[0]}!`
     : flight.isCar ? `🦇 ${VEHICLE_NAMES.bat}!<small>${isPsg1() || padPlay ? 'Left stick: gas and steering' : input.isTouch ? 'Stick: gas and steering' : 'W/S: gas and reverse · A/D steer · Space handbrake'} · change once to fly, twice for the robot</small>`
@@ -1721,6 +1722,9 @@ function updateMenu() {
   $('beerIntro').hidden = mode === 'free';
   $('modeIntro').innerHTML = MODE_INTRO[mode] || '';
   $('startAir').hidden = mode === 'rampage' || mode === 'rings';
+  // At an airport with a walk-in terminal: start there as the robot (at DIA, beside the train).
+  $('startTrain').hidden = mode !== 'free' || !world?.airport?.tf;
+  $('startTrain').textContent = train ? `🚆 Start at the train (${train.stations[0].label})` : `🧳 Start at the airport terminal`;
   if (mode !== 'free' && !pausedFlight) {
     $('startRunway').textContent = { beer: `🍺 Start a shift from ${base}`, rings: '⭕ Start the Ring Race', rampage: '🤖 Start the Rampage', squid: '🦑 Start the Squid Hunt' }[mode];
     $('startAir').textContent = '🍺 Start a shift in the air';
@@ -1734,7 +1738,7 @@ function updateMenu() {
   $('segCity').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   $('previewText').textContent = `${VEHICLE_NAMES[settings.vehicle]} · ${LOOK_NAMES[settings.look]} · ${CITIES[settings.city]}`;
   $('previewBusy').hidden = !building;
-  $('startRunway').disabled = $('startAir').disabled = building;
+  $('startRunway').disabled = $('startAir').disabled = $('startTrain').disabled = building;
   $('attrib').hidden = !google;
 }
 async function applySetting(key, value) {
@@ -1979,6 +1983,7 @@ $('resumeBtn').onclick = () => {
 };
 $('startRunway').onclick = () => start(false);
 $('startAir').onclick = () => start(true);
+$('startTrain').onclick = () => startAtTrain();
 $('helpBtn').onclick = () => {
   running = false;
   pausedFlight = !flight.crashed;
@@ -5267,6 +5272,36 @@ function makeTrain() {
   const t = data.airportReal?.train;
   if (t && world.airport && t.stations?.length >= 2) train = new AirportTrain(scene, world, world.airport, t);
 }
+/**
+ * Start as the robot right beside the train's first entrance (the Jeppesen Terminal at
+ * DIA), facing its sign; at an airport with no train, outside the walk-in terminal's doors.
+ */
+function startAtTrain() {
+  const ap = world.airport;
+  if (!ap?.tf) return start(false);
+  start(false, { noLesson: true });
+  transform();
+  finishMorph();
+  const w = bot.walk;
+  let x, z, y, msg;
+  const e = train?.stations[0].entrance;
+  if (e) {
+    const a = e.inside ? 0 : e.face || 0;
+    x = e.x + Math.cos(a) * 14;
+    z = e.z + Math.sin(a) * 14;
+    y = e.inside ? ap.tf.y : world.heightAt(x, z);
+    msg = `🚆 The train is right here!<small>Walk to the 🚆 TRAIN sign and press 🚆 TRAIN</small>`;
+    w.place(new THREE.Vector3(x, y, z), Math.atan2(-(e.x - x), -(e.z - z)), null);
+  } else {
+    const d = ap.doorOutside();
+    const p = ap.landside(ap.doors[0].u, 10); // (close: a concourse can have jets parked on both sides)
+    msg = `🧳 The terminal is right here!<small>Walk in through the Departures door</small>`;
+    w.place(new THREE.Vector3(p.x, world.heightAt(p.x, p.z), p.z), Math.atan2(-(d.x - p.x), -(d.z - p.z)), null);
+  }
+  w.onGround = true;
+  camInit = false;
+  message(msg, 4);
+}
 function boardTrain(st) {
   if (!train || trainOn || !isBot) return;
   rampage.release(flight);
@@ -5847,7 +5882,7 @@ if (new URLSearchParams(location.search).has('debug')) {
       if (airOps) updateAirOps(dt);
       plane.animate?.(flight, dt);
     },
-    get trip() { return trip; }, get train() { return train; }, get trainOn() { return trainOn; }, updateTrainRide, boardTrain, leaveTrain, get airportPrompt() { return airportPrompt; }, action: () => enterVehicle(), growBot, updateAirportPrompt, updateCamera, goToFriend,
+    get trip() { return trip; }, get train() { return train; }, startAtTrain, get trainOn() { return trainOn; }, updateTrainRide, boardTrain, leaveTrain, get airportPrompt() { return airportPrompt; }, action: () => enterVehicle(), growBot, updateAirportPrompt, updateCamera, goToFriend,
   };
   window.__tilt = input.tilt;
   window.__traffic = traffic;

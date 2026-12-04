@@ -3,7 +3,8 @@
 // entrance the robot gets "🚆 TRAIN" (a big robot is shrunk to Mini to ride); the train
 // stops at Concourse A ("GET OFF" offered), carries on to B if you stay on; getting off at
 // B puts you in the walk-in terminal's hall, where the airport trip starts; a restart
-// takes you off the train.
+// takes you off the train. "Start at the train" (menu) puts the robot beside the
+// first entrance, facing it.
 //
 //   npx vite build && node tools/tests/train.mjs
 import { serve, launch, openGame, check, failed } from './helpers.mjs';
@@ -71,6 +72,19 @@ try {
     const was = g.trainOn;
     g.start(false);
     out.restartOff = was && !g.trainOn && !tr.ride;
+    // "Start at the train": the robot starts beside the entrance, facing it; walking
+    // straight ahead reaches the 🚆 TRAIN button within a few seconds.
+    g.startAtTrain();
+    out.startBot = g.isBot;
+    out.startDist = Math.round(Math.hypot(walk.pos.x - e.x, walk.pos.z - e.z));
+    out.startInBuilding = !!w.airportPlan.building(walk.pos.x, walk.pos.z);
+    let reached = null;
+    for (let i = 0; i < 60 * 8 && reached === null; i++) {
+      walk.update(1 / 60, { pitch: 1, roll: 0, yaw: 0, brake: false, run: false });
+      g.updateAirportPrompt(1 / 60);
+      if (/TRAIN/.test(g.airportPrompt?.verb || '')) reached = Math.round(i / 60 * 10) / 10;
+    }
+    out.reached = reached;
     return out;
   });
   console.log('  ', JSON.stringify(r));
@@ -83,6 +97,8 @@ try {
   check('the camera rides in the tunnel, under the ground', r.camBelow);
   check('getting off at B puts you in the walk-in hall, and the trip starts', r.off && r.inside && r.tripActive);
   check('a restart takes you off the train', r.restartOff);
+  check('"Start at the train" puts the robot beside the entrance (not in a building)', r.startBot && r.startDist < 25 && !r.startInBuilding, `${r.startDist} m`);
+  check('walking straight ahead from there reaches the 🚆 TRAIN button', r.reached !== null, `${r.reached} s`);
   check('no errors in the page', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally {
   await browser.close();

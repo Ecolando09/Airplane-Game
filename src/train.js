@@ -308,6 +308,21 @@ export class AirportTrain {
         }
       }
       parts.push(colour(new THREE.BoxGeometry(2.2, 0.3, 6).rotateY(r).translate(e.x, e.y + 0.15, e.z), 0x3b3e42)); // the escalator
+      if (!e.inside) {
+        // A tall sign on a mast beside it, seen from far off (and over a big robot's head).
+        // (facing out the way you walk up to it, the mast off to one side)
+        const fa = e.face || 0;
+        const mx = e.x - Math.sin(fa) * 5.5;
+        const mz = e.z + Math.cos(fa) * 5.5;
+        parts.push(colour(new THREE.CylinderGeometry(0.35, 0.45, 22, 8).translate(mx, e.y + 11, mz), LEGO.lightGray));
+        for (const flip of [0, Math.PI]) {
+          const big = new THREE.Mesh(new THREE.PlaneGeometry(10, 2.5), label('🚆 TRAIN', '#1d3f73', '#ffffff', 256));
+          big.position.set(mx, e.y + 20.5, mz);
+          big.rotation.y = Math.atan2(Math.cos(fa), Math.sin(fa)) + flip;
+          big.translateZ(0.4);
+          this.group.add(big);
+        }
+      }
       const sign = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), label(`🚆 TRAIN`, '#1d3f73', '#ffffff', 256));
       sign.position.set(e.x, e.y + (e.inside ? 4.2 : 4.6), e.z);
       sign.rotation.y = r;
