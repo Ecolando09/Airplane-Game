@@ -650,6 +650,25 @@ a {
   opacity: 0.8;
 }
 
+/* ---------- 6. more games ---------- */
+.more {
+  display: grid;
+  gap: 14px;
+}
+
+.card.game-card {
+  min-height: 300px;
+  align-items: flex-start;
+}
+
+.card.game-card p:not(.eyebrow) {
+  max-width: 46ch;
+}
+
+.card.game-card .btn {
+  margin-top: 8px;
+}
+
 /* ---------- footer ---------- */
 .footer {
   width: var(--wrap);
