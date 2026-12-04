@@ -26,9 +26,12 @@ say() { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
 
 say "Checking which web server is running"
 PORTS=$(ss -tlnp | grep -E ':(80|443)\s' || true)
-if echo "$PORTS" | grep -q nginx; then
+# (Matched in bash itself, no pipes: "echo | grep -q" under pipefail came out false on
+# a server where nginx was plainly listening.)
+OTHER=$(grep -v -e nginx -e caddy <<<"$PORTS" || true)
+if [[ $PORTS == *nginx* ]] || { [ -z "$PORTS" ] && systemctl is-active --quiet nginx 2>/dev/null; }; then
   SERVER=nginx
-elif [ -z "$PORTS" ] || ! echo "$PORTS" | grep -vq caddy; then
+elif [ -z "$PORTS" ] || [ -z "$OTHER" ]; then
   SERVER=caddy
 else
   echo "Something other than nginx or Caddy is using port 80 or 443:"
