@@ -91,9 +91,9 @@ const KINDS = {
   newsheli: { drive: true, fly: true, lift: true, name: 'news helicopter', r: 5.5, make: detailed('newsheli') },
   // The airport (plan 10 parts A and D): jets at the gates (the boardable one flies), and ground vehicles.
   airliner: { drive: true, fly: true, airliner: true, name: 'airliner', r: 16, make: detailed('airliner') },
-  jetliner: { name: 'airliner', r: 16, make: detailed('jetliner') },
-  jetliner2: { name: 'airliner', r: 16, make: detailed('jetliner2') },
-  jetliner3: { name: 'airliner', r: 16, make: detailed('jetliner3') },
+  jetliner: { drive: true, fly: true, airliner: true, name: 'airliner', r: 16, make: detailed('jetliner') },
+  jetliner2: { drive: true, fly: true, airliner: true, name: 'airliner', r: 16, make: detailed('jetliner2') },
+  jetliner3: { drive: true, fly: true, airliner: true, name: 'airliner', r: 16, make: detailed('jetliner3') },
   tug: { drive: true, name: 'baggage tug', r: 1.8, make: detailed('tug') },
   pushback: { drive: true, name: 'pushback tractor', r: 3, make: detailed('pushback') },
   stairs: { drive: true, name: 'stairs truck', r: 3.5, make: detailed('stairs') },

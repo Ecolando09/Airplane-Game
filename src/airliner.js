@@ -199,6 +199,7 @@ export function createAirliner({ tail = AIRLINER_TAIL } = {}) {
     group,
     kind: 'airliner',
     airliner: true,
+    tail, // (the airline's colour)
     jet: true, // jet engine sound
     level: true, // sits level on its nose wheel
     noProp: true,

@@ -54,7 +54,11 @@ const VEHICLE_NAMES = { plane: 'Bush Plane', heli: 'Ghost-Spider Copter', jet: '
 const VEHICLE_SHORT = { plane: 'plane', heli: 'copter', jet: 'shuttle', bat: 'Batmobile', balloon: 'balloon', airliner: 'airliner' }; // "your ..."
 const VEHICLE_ICON = { plane: '✈️', heli: '🕷️', jet: '🛫', bat: '🦇', balloon: '🎈', airliner: '🛬' };
 /** A fresh model of one of your own vehicles: 'plane', 'heli', 'jet', 'bat' or 'balloon'. */
-const createOwnModel = (kind) => (kind === 'airliner' ? createAirliner() : kind === 'heli' ? createGhostSpiderHeli() : kind === 'jet' ? createPassengerJet() : kind === 'bat' ? createBatmobile() : kind === 'balloon' ? createHotAirBalloon() : createLegoPlane());
+const createOwnModel = (kind) => (kind === 'airliner' ? createAirliner({ tail: airlinerTail }) : kind === 'heli' ? createGhostSpiderHeli() : kind === 'jet' ? createPassengerJet() : kind === 'bat' ? createBatmobile() : kind === 'balloon' ? createHotAirBalloon() : createLegoPlane());
+// The airliner's tail colour: blue (Lego Sky Air, the one from the vehicle menu), or the
+// colours of the jet you climbed into at a stand.
+const JET_TAILS = { jetliner: 0xc91a09, jetliner2: 0x237841, jetliner3: 0xfe8a18 };
+let airlinerTail = AIRLINER_TAIL;
 const ownKind = (v) => (v === 'heli' || v === 'jet' || v === 'bat' || v === 'balloon' || v === 'airliner' ? v : 'plane');
 /** Vehicles flown with the copter's controls (lift up and down, level camera): the copter and the balloon. */
 const liftKind = (v) => v === 'heli' || v === 'balloon';
@@ -486,7 +490,7 @@ function makeBotModel(kind, tint = null) {
 /** Before changing into the robot: the right robot for what you are flying (your own vehicle or a parked plane you took). */
 function ensureBotFor(model) {
   const kind = model.parked ? (props.info(model.parked.kind)?.lift ? 'heli' : 'plane') : model.airliner ? 'jet' : settings.vehicle;
-  const tint = model.parked ? model.parked.tint : model.airliner ? AIRLINER_TAIL : null;
+  const tint = model.parked ? model.parked.tint : model.airliner ? model.tail ?? AIRLINER_TAIL : null;
   if (bot.model.robotKind === kind && bot.model.tint === tint) return;
   disposeObjects([bot.model.group]);
   const size = bot.walk.size;
@@ -4990,7 +4994,9 @@ function enterAirliner(it, gate) {
   takenPlane = { it, kind: it.kind, x: at.x, z: at.z, yaw: at.yaw, prevVehicle: settings.vehicle, gate };
   if (isBot) bot.walk.setSize(1); // (the Mini robot that walked on board: a normal one next time)
   settings.vehicle = 'airliner'; // (not saved: a restart gives your own back)
+  airlinerTail = JET_TAILS[it.kind] ?? AIRLINER_TAIL; // (in its airline's colours)
   buildVehicle();
+  airlinerTail = AIRLINER_TAIL;
   flight.reset();
   flight.pos.set(at.x, world.heightAt(at.x, at.z) + plane.gearHeight, at.z);
   flight.quat.setFromAxisAngle(Y_AXIS, at.yaw);
