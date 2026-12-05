@@ -20,6 +20,8 @@ const PALETTES = {
   jet: { main: JET_ACCENT, accent: LEGO.white, dark: LEGO.darkGray, trim: LEGO.lightGray, glass: LEGO.blue },
   bat: { main: 0x1e2126, accent: BAT_ACCENT, dark: 0x111317, trim: 0x3b4048, glass: 0x22303e },
   balloon: { main: 0x9a6a35, accent: BALLOON_YELLOW, dark: 0x5e3d1c, trim: 0xd01712, glass: LEGO.transBlue },
+  redbird: { main: 0xd7261e, accent: 0xf5c518, dark: 0x1f6b2c, trim: 0x2a8f3a, glass: 0x111317 }, // Robin: red tunic, green, yellow
+  bibi: { main: 0x6a3fb5, accent: 0xf2b632, dark: 0x2c1f4a, trim: 0x2c1f4a, glass: 0x111317 }, // Batgirl: purple and gold
 };
 // Proportions inside the same height: torso width, shoulder spread, limb
 // thickness, hip spread, waist width, and the shoulder block's colour key.
@@ -29,11 +31,13 @@ const SHAPES = {
   jet: { torsoW: 6.4, shoulder: 4.25, limb: 1.3, hipX: 1.85, waistW: 3.6, shoulderKey: 'main' }, // broad and stocky
   bat: { torsoW: 6.4, shoulder: 4.35, limb: 1.0, hipX: 1.45, waistW: 1.7, shoulderKey: 'main', taper: true }, // tall shoulders, narrow waist
   balloon: { torsoW: 5.8, shoulder: 3.8, limb: 0.92, hipX: 1.45, waistW: 2.8, shoulderKey: 'accent' }, // a round wicker body
+  redbird: { torsoW: 5.0, shoulder: 3.4, limb: 0.9, hipX: 1.35, waistW: 2.4, shoulderKey: 'trim' }, // Robin: quick and light
+  bibi: { torsoW: 4.8, shoulder: 3.3, limb: 0.82, hipX: 1.3, waistW: 2.0, shoulderKey: 'main', taper: true }, // Batgirl: slim and athletic
 };
 export const ROBOT_HEIGHT = 13;
 
 /**
- * Build the robot for a vehicle kind ('plane', 'heli', 'jet', 'bat' or 'balloon'). Origin
+ * Build the robot for a vehicle kind ('plane', 'heli', 'jet', 'bat', 'balloon', 'redbird' or 'bibi'). Origin
  * at the feet, facing -Z. opts.tint: a parked plane you took (the bush-plane
  * kit in that plane's colour).
  */
@@ -226,6 +230,41 @@ function boxHead({ head, box, pal }, band = true) {
   visor.position.set(0, 1.0, -0.98);
   head.add(visor);
   return visor;
+}
+
+/**
+ * A cape hanging from the shoulders down the back: outer colour behind, lining
+ * colour on the side facing the robot. Returns a function to call each frame
+ * (speed amount 0..1, airborne, time): it streams back as the robot runs and
+ * ripples as it goes.
+ */
+function cape({ torso, pivot }, w, h, outer, lining, y = 3.0, z = 1.45) {
+  const geo = new THREE.PlaneGeometry(w, h, 6, 10).translate(0, -h / 2, 0);
+  const base = geo.attributes.position.array.slice();
+  const out = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: outer, side: THREE.FrontSide }));
+  const lin = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: lining, side: THREE.BackSide }));
+  out.castShadow = true;
+  const hang = pivot(torso, 0, y, z);
+  hang.add(out, lin);
+  let t = 0;
+  let blow = 0;
+  return (amount, air, dt) => {
+    t += dt;
+    blow += ((air ? 1 : amount) - blow) * (1 - Math.exp(-dt * 3));
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = base[i * 3];
+      const y = base[i * 3 + 1];
+      const d = -y / h; // 0 at the shoulders .. 1 at the hem
+      const wave = Math.sin(t * (3 + blow * 6) + d * 5 + x * 0.6) * (0.12 + 0.35 * blow) * d;
+      // Hangs a little away from the back, streams out behind with speed.
+      pos.setZ(i, d * d * (0.6 + blow * h * 0.75) + wave);
+      pos.setY(i, y * (1 - blow * 0.35 * d));
+      pos.setX(i, x * (1 + d * 0.35)); // flares out toward the hem
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+  };
 }
 
 /** A fat wheel (tyre and hub), axle along X. */
@@ -511,6 +550,133 @@ const KITS = {
         const roar = !s.onGround && s.vy > -8 ? 1 : 0.15;
         const f = 1 + 0.15 * Math.sin(t * 31);
         flame.scale.set(0.25 + 0.3 * roar, (0.4 + 2.6 * roar) * f, 0.25 + 0.3 * roar);
+      },
+    };
+  },
+
+  // Robin, from Redbird: a red tunic with the yellow "R" badge, green arms and
+  // legs, a black domino mask and black hair, a black cape with a yellow
+  // lining, Redbird's wheels (green hubs) on the shoulders and its yellow beak
+  // as a chest plate, and the bird-tail spoiler on the back of the belt.
+  redbird(c) {
+    const { pal, box, pivot, torso, head, arms, legs, fold, mat } = c;
+    c.glass.visible = false;
+    c.chestTrim.visible = false;
+    // Head: face, black hair swept back, the black mask with white eyes.
+    box(head, 1.8, 1.7, 1.8, 0xf1c39b, 0, 0.85, 0);
+    box(head, 1.95, 0.7, 1.95, 0x111317, 0, 1.75, 0.05);
+    box(head, 1.9, 0.5, 0.6, 0x111317, 0, 1.4, 0.75); // hair at the back
+    box(head, 1.92, 0.42, 0.2, 0x111317, 0, 1.08, -0.92); // mask
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.06), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      eye.position.set(sx * 0.45, 1.08, -1.04);
+      head.add(eye);
+    }
+    box(head, 0.5, 0.1, 0.06, 0x8a3a2a, 0, 0.45, -0.92); // smile
+    // The "R" badge on the chest, on the yellow beak plate.
+    const plate = pivot(torso, 0, 2.3, -1.45);
+    box(plate, 2.4, 1.6, 0.35, pal.accent, 0, 0, 0);
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 64;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#f5c518';
+    g.beginPath();
+    g.arc(32, 32, 31, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#111317';
+    g.lineWidth = 4;
+    g.stroke();
+    g.fillStyle = '#c3141c';
+    g.font = 'bold 44px sans-serif';
+    g.textAlign = 'center';
+    g.fillText('R', 32, 47);
+    const badge = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(cv) }));
+    badge.position.set(-0.55, 0.05, -0.19);
+    badge.rotation.y = Math.PI;
+    plate.add(badge);
+    fold(plate, { x: -1.0 });
+    // Black and yellow belt.
+    box(torso, c.P.torsoW + 0.1, 0.45, 2.9, pal.accent, 0, 0.25, 0);
+    // Green sleeves and gloves, green boots: recolour the limbs' lower parts.
+    arms.forEach((arm, i) => {
+      const sx = i ? 1 : -1;
+      box(arm, 1.75 * c.P.limb, 2.0, 1.75 * c.P.limb, pal.trim, 0, -4.4, 0);
+      fold(wheel(c, arm, 0.85, 0.7, 0x141518, pal.trim, sx * 1.25, 0.6, 0), { z: -sx * 1.3 });
+    });
+    legs.forEach((leg) => box(leg, 2.0 * c.P.limb, 2.2, 2.0 * c.P.limb, pal.dark, 0, -5.0, 0));
+    // The bird-tail spoiler on the back of the belt.
+    const tail = pivot(torso, 0, 0.6, 1.6);
+    box(tail, 2.6, 0.18, 0.9, pal.accent, 0, 0, 0.4);
+    for (const sx of [-1, 1]) box(tail, 0.18, 0.5, 0.9, pal.trim, sx * 1.3, 0.1, 0.4);
+    fold(tail, { x: 1.0 });
+    // The cape: black outside, yellow inside.
+    const flap = cape(c, 5.2, 7.6, 0x16181c, pal.accent);
+    return { animate: (s, dt, phase, amount) => flap(amount, !s.onGround, dt) };
+  },
+
+  // Batgirl, from Bibi: a purple suit with the gold bat emblem and belt, a
+  // purple cowl with pointed ears, red hair flowing out behind, gold gloves
+  // and boots, a purple cape with a gold lining, and Bibi's two wheels (gold
+  // hubs) on her back like a jetpack, with its bat ears on her shoulders.
+  bibi(c) {
+    const { pal, box, cyl, pivot, torso, head, arms, legs, fold, mat } = c;
+    c.glass.visible = false;
+    c.chestTrim.visible = false;
+    // Head: the purple cowl over the top half, face below, ears, red hair.
+    box(head, 1.8, 1.7, 1.8, 0xf1c39b, 0, 0.85, 0);
+    box(head, 1.95, 0.95, 1.95, pal.main, 0, 1.45, 0);
+    box(head, 1.95, 0.35, 0.2, pal.main, 0, 1.0, -0.9); // cowl around the eyes
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.06), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      eye.position.set(sx * 0.45, 1.02, -1.02);
+      head.add(eye);
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1.0, 4), mat(pal.main));
+      ear.position.set(sx * 0.6, 2.35, 0);
+      ear.castShadow = true;
+      head.add(ear);
+    }
+    box(head, 0.5, 0.1, 0.06, 0xa83a3a, 0, 0.45, -0.92); // smile
+    // Red hair: a long ponytail flowing back from under the cowl.
+    const hair = pivot(head, 0, 1.3, 0.95);
+    box(hair, 1.7, 1.0, 0.5, 0xc0392b, 0, 0, 0);
+    const tail = pivot(hair, 0, -0.2, 0.3);
+    box(tail, 1.0, 2.6, 0.5, 0xc0392b, 0, -1.2, 0.25);
+    // Gold bat emblem across the chest.
+    const em = pivot(torso, 0, 2.55, -1.47);
+    const oval = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.1, 24).rotateX(Math.PI / 2), mat(pal.accent));
+    oval.scale.set(1.6, 0.7, 1);
+    em.add(oval);
+    box(em, 2.0, 0.26, 0.12, pal.dark, 0, 0.05, -0.06);
+    box(em, 0.4, 0.5, 0.12, pal.dark, 0, 0.1, -0.06);
+    fold(em, { x: -0.8 });
+    // Gold belt, gloves and boots.
+    box(torso, c.P.waistW + 1.3, 0.4, 2.5, pal.accent, 0, 0.2, 0);
+    arms.forEach((arm, i) => {
+      const sx = i ? 1 : -1;
+      box(arm, 1.75 * c.P.limb + 0.05, 1.6, 1.75 * c.P.limb + 0.05, pal.accent, 0, -5.8, 0);
+      // Bibi's bat ears as shoulder spikes.
+      const spike = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.1, 4), mat(pal.main));
+      spike.position.set(sx * 0.3, 1.35, 0);
+      spike.castShadow = true;
+      arm.add(spike);
+    });
+    legs.forEach((leg) => box(leg, 2.0 * c.P.limb + 0.05, 2.0, 2.0 * c.P.limb + 0.05, pal.accent, 0, -5.3, 0));
+    // Bibi's two wheels on her back, like a jetpack.
+    const pack = pivot(torso, 0, 1.6, 1.55);
+    for (const sx of [-1, 1]) {
+      const w = wheel(c, pack, 0.8, 0.45, 0x141518, pal.accent, sx * 1.05, 0, 0.25);
+      w.rotation.y = Math.PI / 2; // flat against her back (axle front to back)
+      fold(w, { x: 1.0 });
+    }
+    cyl(pack, 0.16, 2.2, 0x9aa0a6, 0, 0, 0.25, 'x', 8);
+    // The cape: purple outside, gold inside.
+    const flap = cape(c, 4.8, 7.8, pal.main, pal.accent, 3.0, 2.3); // (hung behind the wheels)
+    let t = 0;
+    return {
+      animate(s, dt, phase, amount) {
+        t += dt;
+        flap(amount, !s.onGround, dt);
+        tail.rotation.x = 0.25 + amount * 0.6 + Math.sin(t * 5) * 0.08; // the ponytail flies out behind
       },
     };
   },

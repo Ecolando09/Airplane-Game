@@ -165,6 +165,6 @@ export class CarDrive {
     this.speed = Math.abs(along);
     this.verticalSpeed = 0;
     // Water (and no bridge over it): it sinks.
-    if (deck == null && w.isWater(this.pos.x, this.pos.z)) this.crash("Splash! The Batmobile can't swim. Take off first!");
+    if (deck == null && w.isWater(this.pos.x, this.pos.z)) this.crash(`Splash! ${this.plane.carName || 'The Batmobile'} can't swim. Take off first!`);
   }
 }

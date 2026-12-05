@@ -31,6 +31,17 @@ const SPECS = {
     beacons: [[0, 1.75, 0.4], [0, -0.1, 0.5]], strobes: [[-5.75, 0.55, 2.4], [5.75, 0.55, 2.4]],
     landing: [[0, 0.35, -4.7]],
   },
+  // Redbird and Bibi as flying cars: their wingtips (shown only when flying).
+  redbird: {
+    left: [-5.0, 0.55, 1.0], right: [5.0, 0.55, 1.0], tail: [0, 1.5, 3.4],
+    beacons: [[0, 1.65, 0.6]], strobes: [[-5.0, 0.55, 1.4], [5.0, 0.55, 1.4]],
+    landing: [[0, 0.35, -4.0]],
+  },
+  bibi: {
+    left: [-4.0, 0.75, 1.2], right: [4.0, 0.75, 1.2], tail: [0, 1.15, 2.5],
+    beacons: [[0, 1.5, -1.6]], strobes: [[-4.0, 0.75, 1.6], [4.0, 0.75, 1.6]],
+    landing: [[0, 0.95, -2.3]],
+  },
   // The hot air balloon: lights on the basket's corners, a white light on the crown, a flashing beacon under the basket.
   balloon: {
     left: [-1.3, 1.3, -1.3], right: [1.3, 1.3, -1.3], tail: [0, 24.2, 0],

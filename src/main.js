@@ -4,6 +4,7 @@ import { createLegoPlane, GROUND_TILT, MAIN_CONTACT } from './airplane.js';
 import { createGhostSpiderHeli, HeliFlight } from './heli.js';
 import { createPassengerJet, JET_ACCENT } from './jet.js';
 import { createBatmobile, BAT_ACCENT } from './batmobile.js';
+import { createRedbird, createBibi, REDBIRD_ACCENT, BIBI_ACCENT } from './batwheels.js';
 import { createHotAirBalloon, BalloonFlight, BALLOON_YELLOW } from './balloon.js';
 import { createAirliner, AIRLINER_TAIL } from './airliner.js';
 import { CarDrive } from './cardrive.js';
@@ -50,16 +51,18 @@ const CITIES = {
   sanfrancisco: 'San Francisco, CA', hongkong: 'Hong Kong & Shenzhen', tokyo: 'Tokyo, Japan', singapore: 'Singapore',
 };
 // (The Batmobile's name is someone else's brand, like LEGO and Ghost-Spider: it lives only here, to be easy to change.)
-const VEHICLE_NAMES = { plane: 'Bush Plane', heli: 'Ghost-Spider Copter', jet: 'Passenger Shuttle', bat: 'Batmobile', balloon: 'Hot Air Balloon', airliner: 'Lego Sky Air jet' };
-const VEHICLE_SHORT = { plane: 'plane', heli: 'copter', jet: 'shuttle', bat: 'Batmobile', balloon: 'balloon', airliner: 'airliner' }; // "your ..."
-const VEHICLE_ICON = { plane: '✈️', heli: '🕷️', jet: '🛫', bat: '🦇', balloon: '🎈', airliner: '🛬' };
+const VEHICLE_NAMES = { plane: 'Bush Plane', heli: 'Ghost-Spider Copter', jet: 'Passenger Shuttle', bat: 'Batmobile', redbird: "Redbird (Robin's car)", bibi: "Bibi (Batgirl's motorcycle)", balloon: 'Hot Air Balloon', airliner: 'Lego Sky Air jet' };
+const VEHICLE_SHORT = { plane: 'plane', heli: 'copter', jet: 'shuttle', bat: 'Batmobile', redbird: 'Redbird', bibi: 'Bibi', balloon: 'balloon', airliner: 'airliner' }; // "your ..."
+const VEHICLE_ICON = { plane: '✈️', heli: '🕷️', jet: '🛫', bat: '🦇', redbird: '🐦', bibi: '🏍️', balloon: '🎈', airliner: '🛬' };
 /** A fresh model of one of your own vehicles: 'plane', 'heli', 'jet', 'bat' or 'balloon'. */
-const createOwnModel = (kind) => (kind === 'airliner' ? createAirliner({ tail: airlinerTail }) : kind === 'heli' ? createGhostSpiderHeli() : kind === 'jet' ? createPassengerJet() : kind === 'bat' ? createBatmobile() : kind === 'balloon' ? createHotAirBalloon() : createLegoPlane());
+const createOwnModel = (kind) => (kind === 'airliner' ? createAirliner({ tail: airlinerTail }) : kind === 'heli' ? createGhostSpiderHeli() : kind === 'jet' ? createPassengerJet() : kind === 'bat' ? createBatmobile() : kind === 'redbird' ? createRedbird() : kind === 'bibi' ? createBibi() : kind === 'balloon' ? createHotAirBalloon() : createLegoPlane());
 // The airliner's tail colour: blue (Lego Sky Air, the one from the vehicle menu), or the
 // colours of the jet you climbed into at a stand.
 const JET_TAILS = { jetliner: 0xc91a09, jetliner2: 0x237841, jetliner3: 0xfe8a18 };
 let airlinerTail = AIRLINER_TAIL;
-const ownKind = (v) => (v === 'heli' || v === 'jet' || v === 'bat' || v === 'balloon' || v === 'airliner' ? v : 'plane');
+const ownKind = (v) => (v === 'heli' || v === 'jet' || v === 'bat' || v === 'redbird' || v === 'bibi' || v === 'balloon' || v === 'airliner' ? v : 'plane');
+/** The Bat-family vehicles: car, flying car and robot on the transform button. */
+const BAT_FAMILY = new Set(['bat', 'redbird', 'bibi']);
 /** Vehicles flown with the copter's controls (lift up and down, level camera): the copter and the balloon. */
 const liftKind = (v) => v === 'heli' || v === 'balloon';
 /**
@@ -70,7 +73,7 @@ function newFlight(model, kind) {
   if (kind === 'heli') return new HeliFlight(world, model);
   if (kind === 'balloon') return new BalloonFlight(world, model);
   const fly = new Flight(world, model);
-  if (kind !== 'bat') return fly;
+  if (!BAT_FAMILY.has(kind)) return fly;
   model.flights = { fly, car: new CarDrive(world, model) };
   return model.flights.car;
 }
@@ -536,7 +539,7 @@ function toggleFloats() {
   if (!isBot && plane.hovercraft) return toggleHover(); // the shuttle's button switches hover mode instead
   if (!isBot && plane.balloon) return message('No floats needed: the basket floats on water by itself 🧺', 2);
   if (!isBot && plane.airliner) return message('No floats on an airliner: land on a runway 🛬', 2);
-  if (!isBot && plane.batmobile) return message(flight.isCar ? "No floats: the Batmobile can't swim. Stay off the water!" : 'No floats on the Batmobile: land on the ground', 2);
+  if (!isBot && plane.batmobile) return message(flight.isCar ? `No floats: ${plane.carName || 'the Batmobile'} can't swim. Stay off the water!` : `No floats on ${plane.carName || 'the Batmobile'}: land on the ground`, 2);
   if (flight.onGround && flight.floats && flight.onWater) {
     message("Can't raise the floats while on the water!", 2);
     return;
@@ -1675,7 +1678,7 @@ function start(airborne, { lesson = false, roomGame = false, noLesson = false } 
   if (lesson || (!seen && !noLesson && !airborne && !flight.isCar && !new URLSearchParams(location.search).has('debug'))) return startCoach(); // (the flying lesson is for flying)
   if (coach) endCoach(false);
   message(airborne ? `Welcome to ${data.name.split(',')[0]}!`
-    : flight.isCar ? `🦇 ${VEHICLE_NAMES.bat}!<small>${isPsg1() || padPlay ? 'Left stick: gas and steering' : input.isTouch ? 'Stick: gas and steering' : 'W/S: gas and reverse · A/D steer · Space handbrake'} · change once to fly, twice for the robot</small>`
+    : flight.isCar ? `${VEHICLE_ICON[settings.vehicle] || '🦇'} ${plane.carName || VEHICLE_NAMES.bat}!<small>${isPsg1() || padPlay ? 'Left stick: gas and steering' : input.isTouch ? 'Stick: gas and steering' : 'W/S: gas and reverse · A/D steer · Space handbrake'} · change once to fly, twice for the robot</small>`
     : plane.balloon ? `🎈 ${input.isTouch ? 'Push LIFT up to fire the burner and rise!' : isPsg1() || padPlay ? 'Right stick up: burner on, up you go!' : 'Hold W to fire the burner and rise, S to sink'}<small>The wind blows a different way at each height</small>`
     : isHeli ? (input.isTouch ? 'Push LIFT up to take off!' : isPsg1() || padPlay ? 'Right stick up to lift off, left stick up for speed!' : 'Hold W to lift off, Shift for speed!')
       : `Runway ${world.runway.names?.[0] ?? ''} — full throttle to take off!`, 3);
@@ -2316,7 +2319,7 @@ const PAINTS = [
   { id: 'redorange', name: 'Red-Orange', color: 0xff5a1f, need: () => true, how: '' },
   { id: 'rainbow', name: 'Rainbow', rainbow: true, need: () => true, how: '' },
 ];
-const ACCENT = { plane: 0xf2cd37, heli: 0xf0368f, jet: JET_ACCENT, bat: BAT_ACCENT, balloon: BALLOON_YELLOW, airliner: AIRLINER_TAIL }; // the part of each vehicle that takes the paint
+const ACCENT = { plane: 0xf2cd37, heli: 0xf0368f, jet: JET_ACCENT, bat: BAT_ACCENT, redbird: REDBIRD_ACCENT, bibi: BIBI_ACCENT, balloon: BALLOON_YELLOW, airliner: AIRLINER_TAIL }; // the part of each vehicle that takes the paint
 const RAINBOW = [0xff2a2a, 0xff8c1a, 0xffd21f, 0x2fc44a, 0x2f7fe0, 0x8a3fd0]; // red, orange, yellow, green, blue, purple
 const hex6 = (h) => `#${h.toString(16).padStart(6, '0')}`;
 /** The paint job you wear (unlocked, or classic). Friends see this one. */
@@ -4630,7 +4633,7 @@ function updateDriveButton() {
     driveTargetNow = it;
     if (it === leftBehind) {
       $('driveName').textContent = `your ${VEHICLE_SHORT[leftBehind.vehicle]}`;
-      $('driveVerb').textContent = leftBehind.vehicle === 'heli' ? '🚁 FLY' : leftBehind.vehicle === 'jet' ? '🛫 FLY' : leftBehind.vehicle === 'bat' ? '🚗 DRIVE' : leftBehind.vehicle === 'balloon' ? '🎈 FLY' : '✈️ FLY';
+      $('driveVerb').textContent = leftBehind.vehicle === 'heli' ? '🚁 FLY' : leftBehind.vehicle === 'jet' ? '🛫 FLY' : BAT_FAMILY.has(leftBehind.vehicle) ? (leftBehind.vehicle === 'bibi' ? '🏍️ RIDE' : '🚗 DRIVE') : leftBehind.vehicle === 'balloon' ? '🎈 FLY' : '✈️ FLY';
     } else if (it) {
       const info = props.info(it.kind);
       $('driveName').textContent = `${info.proper ? '' : 'the '}${info.name}`;
