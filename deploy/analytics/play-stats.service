@@ -16,6 +16,9 @@ ProtectSystem=strict
 ReadWritePaths=/var/lib/play-stats
 ProtectHome=true
 PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX
+PrivateNetwork=true
+InaccessiblePaths=-/etc/nginx -/etc/letsencrypt -/var/www
 UMask=0027
 
 [Install]

@@ -27,3 +27,15 @@ run `sudo nginx -t && sudo systemctl reload nginx`, then `sudo systemctl disable
 Data remains under /var/lib/play-stats until removed.
 
 Run tests in this directory with `python3 -B -m unittest`.
+
+## Dedicated deployment channel
+
+The installer enables a timer that checks the public branch `deploy/play-analytics` every ten minutes.
+Only changes to deploy/analytics/report.py deploy automatically. Anyone with push access to
+that branch can change the collector and dashboard. Limit branch writes to trusted maintainers.
+The collector runs as play-stats with private networking and no internet sockets.
+Updates restart it briefly. If startup fails the updater restores the previous file.
+Use `sudo systemctl disable --now play-stats-update.timer` to stop updates before uninstalling.
+To check immediately run `sudo systemctl start play-stats-update.service`.
+Review logs with `journalctl -u play-stats-update.service`.
+Run the installer manually for changes to configuration, dependencies or services.

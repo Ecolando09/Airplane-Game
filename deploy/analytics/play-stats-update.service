@@ -1,0 +1,13 @@
+[Unit]
+Description=Update Play analytics from the deployment branch
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/play-stats/update.sh
+ProtectSystem=strict
+ReadWritePaths=/opt/play-stats
+PrivateTmp=true
+ProtectHome=true
+NoNewPrivileges=true

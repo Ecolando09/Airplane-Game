@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 site=${PLAY_CONF:-/etc/nginx/sites-available/play.latlas.lol}
+if [[ -z ${PLAY_CONF:-} && ! -f "$site" ]]; then site=/etc/nginx/conf.d/play.latlas.lol.conf; fi
 admin=/etc/nginx/conf.d/admin.latlas.lol.conf
 dir=/var/lib/play-stats
 app=/opt/play-stats
@@ -90,3 +91,7 @@ systemctl reload nginx
 sleep 1
 test "$(curl -sS --resolve "$domain:443:127.0.0.1" -o /dev/null -w '%{http_code}' "https://$domain/")" = 401
 echo "Sign in at https://$domain/ as admin"
+install -m644 update.sh "$app/"
+install -m644 play-stats-update.{service,timer} /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now play-stats-update.timer
