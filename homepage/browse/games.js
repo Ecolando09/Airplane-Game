@@ -56,13 +56,21 @@ function https(value){
 }
 function addEntries(rows){
  if(!Array.isArray(rows))return
+ const removed=new Set(rows.map(row=>row?.removedUrl).filter(https))
+ let changed=false
+ for(let i=games.length-1;i>=0;i--){
+  if(removed.has(links[games[i][0]])){
+   games.splice(i,1)
+   changed=true
+  }
+ }
  const fresh=[]
  const urls=new Set(Object.values(links))
  for(const row of rows){
   if(!row||typeof row!=='object')continue
   const {id,title,genre,description,url,image,added:date,xbox,evidence}=row
   if(![id,title,description,url,image,date].every(x=>typeof x==='string'&&x.trim())||
-   !/^[a-z][a-z0-9-]{0,65}$/.test(id)||id in links||urls.has(url)||!genres.includes(genre)||
+   !/^[a-z][a-z0-9-]{0,65}$/.test(id)||id in links||urls.has(url)||removed.has(url)||!genres.includes(genre)||
    !https(url)||!https(image)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||
    new Date(date).toISOString().slice(0,10)!==date||Date.parse(date)>Date.now())continue
   links[id]=url
@@ -72,7 +80,7 @@ function addEntries(rows){
   if(xbox===true&&typeof evidence==='string'&&evidence.includes('https://'))supported.add(id)
   fresh.unshift([id,title,genre,description])
  }
- if(!fresh.length)return
+ if(!fresh.length&&!changed)return
  const focus=document.activeElement?.closest?.('article')?.querySelector('a')?.href
  games.unshift(...fresh)
  games.sort((a,b)=>added.get(b[0]).localeCompare(added.get(a[0])))
@@ -90,15 +98,20 @@ const paths={
 const icon=name=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 document.querySelectorAll('i').forEach(i=>i.innerHTML=icon(i.dataset.icon))
 const $=s=>document.querySelector(s), input=$('input'), list=$('#games')
-let saved=new Set(), favorites=false, genre='All games'
+let xboxOnly=false, newOnly=false
+let saved=new Set(), favorites=false, genre='All genres'
 try{saved=new Set(JSON.parse(localStorage.latlas||'[]'))}catch{}
 function render(){
  $('#browse').ariaPressed=String(!favorites)
  $('#favorites').ariaPressed=String(favorites)
- $('#genres').innerHTML=['All games','Xbox','New',...genres].map(g=>`<button aria-pressed="${genre===g}">${g}</button>`).join('')
+ $('#genres').innerHTML=['All genres',...genres].map(g=>`<button aria-pressed="${genre===g}">${g}</button>`).join('')
  const visible=games.filter(([id,title,category,desc])=>
- (!favorites||saved.has(id))&&(genre==='All games'||genre===category||(genre==='Xbox'&&supported.has(id))||(genre==='New'&&isNew(added.get(id))))&&
+ (!favorites||saved.has(id))&&(genre==='All genres'||genre===category )&&(!xboxOnly||supported.has(id))&&(!newOnly||isNew(added.get(id)))&&
  [title,category,desc].join(' ').toLowerCase().includes(input.value.trim().toLowerCase()))
+ $('#xbox').ariaPressed=String(xboxOnly)
+ $('#new').ariaPressed=String(newOnly)
+ $('#count').textContent=visible.length+(visible.length===1?' game':' games')
+ $('#clear').hidden=!(xboxOnly||newOnly||genre!=='All genres'||input.value)
  list.innerHTML=visible.map(([id,title,category,desc])=>{
  const date=added.get(id), pad=supported.has(id)
  return `<article>
@@ -118,12 +131,16 @@ function render(){
  if(favorites)render()
  else button.ariaPressed=String(saved.has(id))
  })
- const pool=visible.length?visible:games
+ const pool=visible
+ if(!pool.length){$('#random').removeAttribute('href');$('#random').onclick=null;return}
  const shuffle=()=>$('#random').href=links[pool[Math.floor(Math.random()*pool.length)][0]]
  shuffle()
  $('#random').onclick=()=>setTimeout(shuffle,0)
 }
-function reset(mode){favorites=mode;genre='All games';input.value='';render()}
+$('#xbox').onclick=()=>{xboxOnly=!xboxOnly;render()}
+$('#new').onclick=()=>{newOnly=!newOnly;render()}
+$('#clear').onclick=()=>reset(favorites)
+function reset(mode){favorites=mode;xboxOnly=false;newOnly=false;genre='All genres';input.value='';render()}
 $('#favorites').onclick=()=>reset(true)
 $('#browse').onclick=()=>reset(false)
 $('#genres').onclick=e=>{if(e.target.matches('button')){genre=e.target.textContent;render();$('#genres [aria-pressed=true]').focus()}}

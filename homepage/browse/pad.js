@@ -17,6 +17,11 @@ function action(key){
   window.scrollTo(0,0)
   return selectCard(0)
  }
+ if(key==='LT'||key==='RT'){
+  $(key==='LT'?'#xbox':'#new').click()
+  window.scrollTo(0,0)
+  return selectCard(0)
+ }
  if(key==='LB'||key==='RB'){
   const current=category.findIndex(b=>b.ariaPressed==='true')
   category[(current+(key==='LB'?-1:1)+category.length)%category.length].click()
@@ -52,7 +57,7 @@ function poll(time){
  if(!pad){previous='';connected=false;return}
  const down=n=>pad.buttons[n]?.pressed
  const [x,y]=pad.axes
- const button=['A','B','X','Y','LB','RB'].find((_,i)=>down(i))
+ const button=['A','B','X','Y','LB','RB','LT','RT'].find((_,i)=>down(i))
  const direction=down(12)?'up':down(13)?'down':down(14)?'left':down(15)?'right':
   Math.max(Math.abs(x),Math.abs(y))<.55?'':Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up')
  const key=button||direction

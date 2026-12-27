@@ -1,5 +1,5 @@
 // play.latlas.lol behavior, shared by the homepage (index.html) and the game pages
-// (lego-sky.html, zepplins.html). No libraries. Each block below is independent and
+// (lego-sky.html). No libraries. Each block below is independent and
 // skips itself on a page without its elements: nav, hero preview (slides, tilt,
 // particles), media gallery + pop-up viewer, scroll reveal, and the app sizes next
 // to the download buttons.
@@ -200,7 +200,7 @@
       next.focus();
     });
   });
-  if (tabs.length) pick(location.hash === '#how-zepplins' ? tabs[1] : tabs[0]);
+  if (tabs.length) pick(tabs[0]);
 
   // ------------------------------------------------------------ scroll reveal
   const reveal = new IntersectionObserver((entries) => {
