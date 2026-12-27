@@ -33,6 +33,29 @@ const catalog = [
 ]
 const genres=['Action','Racing','Sports','Arcade','Puzzle','Simulation']
 const supported=new Set([9,'dario',1,5,'rally',10,8,'fly','bash','wow','fanto'])
+// Curated by input design, independently of whether the game also accepts a pad.
+// Prefer direct manipulation, dedicated touch controls or precision mouse aiming.
+const inputs=new Map()
+const inputNames={touch:'Phone / touch',mouse:'Mouse only',keyboard:'Keyboard + mouse'}
+function tagInputs(id,values){
+ const valid=Object.keys(inputNames).filter(k=>values.includes(k))
+ if(valid.length)inputs.set(id,valid)
+}
+// Dragging, tapping and selecting objects on a board, map or canvas.
+for(const id of ['craft','wen','mudwater','swamp-civilization','little-lives','apeville','swampmon-pocket','pawhold'])
+ tagInputs(id,['touch','mouse'])
+// On-screen steering, movement sticks or action buttons.
+for(const id of ['cap','tiny','bash','eyrie','dario',9,8,1,2,'black-salt','apekart','bike-lisbon','homestead',
+ 'one-more-box','project-skyroad','too-close','lego-sky','descenso'])
+ tagInputs(id,['touch'])
+// Precision camera, aim and combat. Some also have mobile controls.
+for(const id of ['breakline','komodo-kings','grand-escapes','boosted-volleyball',5])
+ tagInputs(id,['keyboard'])
+tagInputs('wow',['touch','keyboard'])
+function inputLabel(id){
+ const types=inputs.get(id)
+ return types?`<div class="inputLabel">${types.map(k=>inputNames[k]).join(' · ')}</div>`:''
+}
 // First impressions. Keep missing scores distinct from zero.
 const reviews=new Map()
 function review(id,fun,controls,replay,clarity,note){
@@ -129,6 +152,8 @@ function addEntries(rows){
   if(xbox===true&&typeof evidence==='string'&&evidence.includes('https://'))supported.add(id)
   if(['split','shared'].includes(row.localMode)&&https(row.localEvidence))
    modes.set(id,{...modes.get(id),[row.localMode]:true})
+  if(Array.isArray(row.inputs)&&typeof row.inputEvidence==='string'&&https(row.inputEvidence))
+   tagInputs(id,row.inputs)
   fresh.unshift([id,title,genre,description])
  }
  if(!fresh.length&&!changed)return
@@ -149,6 +174,21 @@ const paths={
 const icon=name=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 document.querySelectorAll('i').forEach(i=>i.innerHTML=icon(i.dataset.icon))
 const $=s=>document.querySelector(s), input=$('input'), list=$('#games')
+const device=$('#device')
+let pointerOnly=false
+function setPointer(enabled){
+ pointerOnly=enabled
+ device.value=''
+ render()
+}
+$('#pointer').onclick=()=>setPointer(!pointerOnly)
+device.onchange=render
+function cyclePointer(){
+ if(!pointerOnly)return setPointer(true)
+ if(device.selectedIndex===device.options.length-1)return setPointer(false)
+ device.selectedIndex++
+ render()
+}
 let localOnly=false
 const sort=$('#sort')
 sort.onchange=render
@@ -161,6 +201,7 @@ function render(){
  $('#favorites').ariaPressed=String(favorites)
  $('#genres').innerHTML=['All genres',...genres].map(g=>`<button aria-pressed="${genre===g}">${g}</button>`).join('')
  const visible=games.filter(([id,title,category,desc])=>
+ (!pointerOnly||(inputs.has(id)&&(!device.value||inputs.get(id).includes(device.value))))&&
  (!localOnly||modes.has(id))&&(!favorites||saved.has(id))&&(genre==='All genres'||genre===category )&&(!xboxOnly||supported.has(id))&&(!newOnly||isNew(added.get(id)))&&
  [title,category,desc].join(' ').toLowerCase().includes(input.value.trim().toLowerCase()))
  if(sort.value==='high'||sort.value==='low'){
@@ -171,17 +212,19 @@ function render(){
    return sign*(left.score-right.score)
   })
  }
+ device.hidden=!pointerOnly
+ $('#pointer').ariaPressed=String(pointerOnly)
  $('#local').ariaPressed=String(localOnly)
  $('#xbox').ariaPressed=String(xboxOnly)
  $('#new').ariaPressed=String(newOnly)
  $('#count').textContent=visible.length+(visible.length===1?' game':' games')
- $('#clear').hidden=!(localOnly||xboxOnly||newOnly||genre!=='All genres'||input.value)
+ $('#clear').hidden=!(pointerOnly||localOnly||xboxOnly||newOnly||genre!=='All genres'||input.value)
  list.innerHTML=visible.map(([id,title,category,desc])=>{
  const date=added.get(id), pad=supported.has(id)
  return `<article>
  <a target="_blank" rel="noopener" href="${escapeHTML(links[id])}"><img loading="lazy" referrerpolicy="no-referrer" src="${escapeHTML(images.get(id))}" alt="${escapeHTML(title)} preview"><small>${isNew(date)?'<strong>New</strong>':''}${category}</small>
  <h2>${escapeHTML(title)}${icon('arrow')}</h2><p>${escapeHTML(desc)}</p>
- <div class="details">${rating(id)}${localLabel(id)}<div class="${pad?'supported':''}">${pad?'Xbox controller supported':'Controller gameplay not verified'}</div>
+ <div class="details">${rating(id)}${inputLabel(id)}${localLabel(id)}<div class="${pad?'supported':''}">${pad?'Xbox controller supported':'Controller gameplay not verified'}</div>
  <time datetime="${date}">Date added · ${displayDate.format(new Date(date))}</time></div></a>
  <button aria-label="Favorite ${escapeHTML(title)}" aria-pressed="${saved.has(id)}">${icon('heart')}</button></article>`
  }).join('')||
@@ -204,7 +247,7 @@ function render(){
 $('#xbox').onclick=()=>{xboxOnly=!xboxOnly;render()}
 $('#new').onclick=()=>{newOnly=!newOnly;render()}
 $('#clear').onclick=()=>reset(favorites)
-function reset(mode){favorites=mode;localOnly=false;xboxOnly=false;newOnly=false;genre='All genres';input.value='';render()}
+function reset(mode){favorites=mode;pointerOnly=false;device.value='';localOnly=false;xboxOnly=false;newOnly=false;genre='All genres';input.value='';render()}
 $('#favorites').onclick=()=>reset(true)
 $('#browse').onclick=()=>reset(false)
 $('#genres').onclick=e=>{if(e.target.matches('button')){genre=e.target.textContent;render();$('#genres [aria-pressed=true]').focus()}}
