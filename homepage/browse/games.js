@@ -1,7 +1,9 @@
 const links = ["", "https://thinair.hridya.tech", "https://sandwake.apps.grok.bot", "https://split82.itch.io/no-flat-ground", "https://breakyard.pushmatrix.com", "https://catsvsdogs.fun", "https://salmon.petergostev.chatgpt.site", "https://claude.ai/artifact/7oqt7kpFXbzUNrziLSJQ9C", "https://arcade.goldy.xyz/games/yum-cha-rumble", "https://sakura-touge.pages.dev/?v=2", "https://downhill-sf.pages.dev", "https://claude.ai/artifact/Ad1AgixsAzWAp4y6p6zkCA"]
 links.rally='https://rallybenchbymatthewabides.xyz/'
+links.dario='https://chetaslua.github.io/super-mario-realism/'
 const games=[
  [9,'Sakura Touge','Racing','Drift through cherry blossoms on a Japanese mountain pass at golden hour.'],
+ ['dario','Super Dario — The Crown Conduit','Action','Jump across a crumbling aqueduct, recover three stolen cores and take on Krag Ironjaw.'],
  [1,'Thin Air','Sports','Switch between skis and a speed wing to outrun an avalanche on a snowy mountain.'],
  [6,'Salmon Run','Arcade','Leap upstream as a salmon fillet and fight the current on your way home.'],
  [2,'Sand Wake','Action','Ride a giant sandworm, eat spice and leap onto rival worms to take control.'],
