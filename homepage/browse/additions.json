@@ -321,5 +321,21 @@
     "removedUrl": "https://salmon.petergostev.chatgpt.site",
     "removedOn": "2026-12-27",
     "reason": "Salmon Run excluded by the gallery owner. Do not re-add."
+  },
+  {
+    "id": "canoe-slalom-pro",
+    "title": "Canoe Slalom Pro",
+    "genre": "Sports",
+    "description": "Paddle through whitewater gates, race your ghost or take on up to three friends online in Kayak Cross.",
+    "url": "https://canoeslalom.pro/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/canoe-slalom-pro.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Browser gamepad polling, left-stick steering and A button prompts in https://canoeslalom.pro/assets/index-Prg5jbiF.js",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://canoeslalom.pro/assets/index-Prg5jbiF.js",
+    "source": "https://x.com/igolaizola/status/2137212846039867730"
   }
 ]
