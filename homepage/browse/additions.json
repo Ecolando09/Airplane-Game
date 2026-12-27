@@ -337,5 +337,21 @@
     ],
     "inputEvidence": "https://canoeslalom.pro/assets/index-Prg5jbiF.js",
     "source": "https://x.com/igolaizola/status/2137212846039867730"
+  },
+  {
+    "id": "sunset-500",
+    "title": "Sunset 500",
+    "genre": "Racing",
+    "description": "Drift through corners to build boost and weave through a 40-car field on 12 circuits, from Alpine Oval to a giant playroom.",
+    "url": "https://www.spawn.co/@redcodedream/sunset-500",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/sunset-500.jpg",
+    "added": "2026-12-27",
+    "xbox": false,
+    "evidence": "Touch steering, braking and drifting documented on the game page. Controller gameplay not verified at https://www.spawn.co/@redcodedream/sunset-500",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://www.spawn.co/@redcodedream/sunset-500",
+    "source": "https://x.com/RedcodeDream/status/2136957126765633647"
   }
 ]
