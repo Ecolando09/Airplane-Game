@@ -24,30 +24,6 @@
     "source": "https://x.com/NGBxShpend/status/2136934930902859999"
   },
   {
-    "id": "little-lives",
-    "title": "Little Lives",
-    "genre": "Simulation",
-    "description": "Make a home in Bed-Stuy, meet the neighbors and invite friends over for supper.",
-    "url": "https://www.theswampdock.com/little-lives/",
-    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/little-lives.jpg",
-    "added": "2026-12-27",
-    "xbox": false,
-    "evidence": "Controller gameplay not verified at https://www.theswampdock.com/little-lives/",
-    "source": "https://x.com/NGBxShpend/status/2136934930902859999"
-  },
-  {
-    "id": "apeville",
-    "title": "ApeVille",
-    "genre": "Simulation",
-    "description": "Grow crops, raise animals and fill orders to turn a small plot into a thriving farm.",
-    "url": "https://www.theswampdock.com/apeville/",
-    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/apeville.jpg",
-    "added": "2026-12-27",
-    "xbox": false,
-    "evidence": "Controller gameplay not verified at https://www.theswampdock.com/apeville/",
-    "source": "https://x.com/NGBxShpend/status/2136934930902859999"
-  },
-  {
     "id": "swampmon-pocket",
     "title": "SwampMon Pocket",
     "genre": "Action",
@@ -118,18 +94,6 @@
     "xbox": true,
     "evidence": "Studio documents full gamepad support for steering and drifting at https://typeonce.games/tabletop-champions",
     "source": "https://x.com/SandroMaglione/status/2136899276454445110"
-  },
-  {
-    "id": "pawhold",
-    "title": "Pawhold",
-    "genre": "Puzzle",
-    "description": "Place fire foxes along the trail to stop waves of jellies. Each one that slips past costs a heart.",
-    "url": "https://spawnite.com/games/pawhold/35027375",
-    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/pawhold.jpg",
-    "added": "2026-12-27",
-    "xbox": false,
-    "evidence": "Controller gameplay not verified at https://spawnite.com/games/pawhold/35027375",
-    "source": "https://spawnite.com/games/pawhold/35027375"
   },
   {
     "id": "bike-lisbon",
@@ -353,5 +317,87 @@
     ],
     "inputEvidence": "https://www.spawn.co/@redcodedream/sunset-500",
     "source": "https://x.com/RedcodeDream/status/2136957126765633647"
+  },
+  {
+    "removedUrl": "https://spawnite.com/games/pawhold/35027375",
+    "removedOn": "2026-12-27",
+    "reason": "Gallery curation — Pawhold. Narrower defense options than Swamp Civilization."
+  },
+  {
+    "removedUrl": "https://www.theswampdock.com/apeville/",
+    "removedOn": "2026-12-27",
+    "reason": "Gallery curation — ApeVille. Farming overlaps with Homestead, which adds combat."
+  },
+  {
+    "removedUrl": "https://www.theswampdock.com/little-lives/",
+    "removedOn": "2026-12-27",
+    "reason": "Gallery curation — Little Lives. Slow social setup for quick couch sessions."
+  },
+  {
+    "removedUrl": "https://claude.ai/artifact/BGY1SztrAYcJQHSsnHHGmp",
+    "removedOn": "2026-12-27",
+    "reason": "Gallery curation — Saltline. Narrower mission loop than the other shooters."
+  },
+  {
+    "removedUrl": "https://foundplay.io/games/neon-intercept#play",
+    "removedOn": "2026-12-27",
+    "reason": "Gallery curation — Neon Intercept. Limited route choices in the interactive chase."
+  },
+  {
+    "removedUrl": "https://vibeware.vercel.app/",
+    "removedOn": "2026-12-27",
+    "reason": "Gallery curation — Vibeware. Brief repetitive tasks with limited sustained play."
+  },
+  {
+    "removedUrl": "https://catsvsdogs.fun",
+    "removedOn": "2026-12-27",
+    "reason": "Gallery curation — Cats vs. Dogs. Access friction and overlap with other team shooters."
+  },
+  {
+    "removedUrl": "https://claude.ai/artifact/7oqt7kpFXbzUNrziLSJQ9C",
+    "removedOn": "2026-12-27",
+    "reason": "Gallery curation — Thirty Floors Up. Requested paper airplane removal."
+  },
+  {
+    "removedUrl": "https://split82.itch.io/no-flat-ground",
+    "removedOn": "2026-12-27",
+    "reason": "Gallery curation — No Flat Ground. Short descent overlaps with Descenso."
+  },
+  {
+    "removedUrl": "https://claude.ai/artifact/Ad1AgixsAzWAp4y6p6zkCA",
+    "removedOn": "2026-12-27",
+    "reason": "Gallery curation — Low Sun. Downhill SF offers more trick variety."
+  },
+  {
+    "id": "model-drift",
+    "title": "Model Drift",
+    "genre": "Racing",
+    "description": "Race RC cars on dirt and carpet. Time your jumps on Pretzel, a track that crosses itself three times.",
+    "url": "https://test.modeldrift.app/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/model-drift.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Standard gamepad steering, triggers, handbrake and reset in https://test.modeldrift.app/assets/main-eaGwg7Kg.js",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://test.modeldrift.app/assets/main-eaGwg7Kg.js",
+    "source": "https://x.com/IanAndrewsDC/status/2136988108369375728"
+  },
+  {
+    "id": "hill-raisers-sf",
+    "title": "Hill Raisers SF",
+    "genre": "Racing",
+    "description": "Ride a dirt bike across San Francisco. Pull wheelies on the Golden Gate Bridge and outrun the police in Hooligan Mode. Desktop keyboard required.",
+    "url": "https://hillraisers.milespember.com/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/hill-raisers-sf.jpg",
+    "added": "2026-12-27",
+    "xbox": false,
+    "evidence": "Keyboard riding and mouse camera documented at https://hillraisers.milespember.com/ — controller gameplay unverified.",
+    "inputs": [
+      "keyboard"
+    ],
+    "inputEvidence": "https://hillraisers.milespember.com/",
+    "source": "https://x.com/MilesPember/status/2136952921887834175"
   }
 ]

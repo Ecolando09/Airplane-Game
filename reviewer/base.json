@@ -66,24 +66,6 @@
     "xbox": false
   },
   {
-    "id": "salt",
-    "title": "Saltline",
-    "url": "https://claude.ai/artifact/BGY1SztrAYcJQHSsnHHGmp",
-    "xbox": false
-  },
-  {
-    "id": "neon",
-    "title": "Neon Intercept",
-    "url": "https://foundplay.io/games/neon-intercept#play",
-    "xbox": false
-  },
-  {
-    "id": "vibe",
-    "title": "Vibeware",
-    "url": "https://vibeware.vercel.app/",
-    "xbox": false
-  },
-  {
     "id": "9",
     "title": "Sakura Touge",
     "url": "https://sakura-touge.pages.dev/?v=2",
@@ -108,12 +90,6 @@
     "xbox": false
   },
   {
-    "id": "5",
-    "title": "Cats vs. Dogs",
-    "url": "https://catsvsdogs.fun",
-    "xbox": true
-  },
-  {
     "id": "rally",
     "title": "Trollvei 84",
     "url": "https://rallybenchbymatthewabides.xyz/",
@@ -130,23 +106,5 @@
     "title": "Yum Cha Rumble",
     "url": "https://arcade.goldy.xyz/games/yum-cha-rumble",
     "xbox": true
-  },
-  {
-    "id": "7",
-    "title": "Thirty Floors Up",
-    "url": "https://claude.ai/artifact/7oqt7kpFXbzUNrziLSJQ9C",
-    "xbox": false
-  },
-  {
-    "id": "3",
-    "title": "No Flat Ground",
-    "url": "https://split82.itch.io/no-flat-ground",
-    "xbox": false
-  },
-  {
-    "id": "11",
-    "title": "Low Sun",
-    "url": "https://claude.ai/artifact/Ad1AgixsAzWAp4y6p6zkCA",
-    "xbox": false
   }
 ]

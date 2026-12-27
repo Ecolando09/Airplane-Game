@@ -1,4 +1,4 @@
-const links = ["", "https://thinair.hridya.tech", "https://sandwake.apps.grok.bot", "https://split82.itch.io/no-flat-ground", null, "https://catsvsdogs.fun", null, "https://claude.ai/artifact/7oqt7kpFXbzUNrziLSJQ9C", "https://arcade.goldy.xyz/games/yum-cha-rumble", "https://sakura-touge.pages.dev/?v=2", "https://downhill-sf.pages.dev", "https://claude.ai/artifact/Ad1AgixsAzWAp4y6p6zkCA"]
+const links = ["", "https://thinair.hridya.tech", "https://sandwake.apps.grok.bot", null, null, null, null, null, "https://arcade.goldy.xyz/games/yum-cha-rumble", "https://sakura-touge.pages.dev/?v=2", "https://downhill-sf.pages.dev", null]
 links.rally='https://rallybenchbymatthewabides.xyz/'
 links.dario='https://chetaslua.github.io/super-mario-realism/'
 const games=[
@@ -6,13 +6,9 @@ const games=[
  ['dario','Super Dario — The Crown Conduit','Action','Jump across a crumbling aqueduct, recover three stolen cores and take on Krag Ironjaw.'],
  [1,'Thin Air','Sports','Switch between skis and a speed wing to outrun an avalanche on a snowy mountain.'],
  [2,'Sand Wake','Action','Ride a giant sandworm, eat spice and leap onto rival worms to take control.'],
- [5,'Cats vs. Dogs','Action','Pick a side and team up in a colorful first-person battle for pet supremacy.'],
  ['rally','Trollvei 84','Racing','Race down a rain-slick forest road in a 1.5 km rally stage. Requires WebGPU.'],
  [10,'Downhill SF','Sports','Chain skateboard tricks down San Francisco’s steep streets and over cable cars.'],
  [8,'Yum Cha Rumble','Action','Duel a friend as a dumpling while dodging cleavers and chopsticks.'],
- [7,'Thirty Floors Up','Simulation','Launch a paper plane over Manhattan and ride the updrafts between skyscrapers.'],
- [3,'No Flat Ground','Sports','Race a mountain bike through narrow alleys and down flights of stone stairs.'],
- [11,'Low Sun','Arcade','Carve down a winding coastal road on a longboard as the sun sets.']
 ]
 const catalog = [
  ['rain','Rain Stage VIII · Apex Trails','Racing','Ride a 6 km motorcycle rally in the rain. Practice seven sectors or race your best ghost.','https://rain-stage-viii.dsaroha231.workers.dev/'],
@@ -26,12 +22,9 @@ const catalog = [
  ['fanto','Fanto’s Mega-Mart','Arcade','Steer a rocket-powered shopping cart through the aisles of a haunted supermarket.','https://fantos-megamart.vercel.app/'],
  ['craft','Infinite Craft','Puzzle','Combine water, fire, wind and earth, then mix your discoveries to invent new things.','https://neal.fun/infinite-craft/'],
  ['eyrie','Eyrie','Action','Catch spirits and feed the shrine as you defend it with other players.','https://playeyrie.com/'],
- ['salt','Saltline','Action','Fight through a rain-soaked container port to disable three uplink relays.','https://claude.ai/artifact/BGY1SztrAYcJQHSsnHHGmp'],
- ['neon','Neon Intercept','Action','Follow the courier, dodge obstacles and choose a route in an interactive video chase.','https://foundplay.io/games/neon-intercept#play'],
- ['vibe','Vibeware','Arcade','Play as a bot and work through a rapid series of miniature tasks.','https://vibeware.vercel.app/']
 ]
 const genres=['Action','Racing','Sports','Arcade','Puzzle','Simulation']
-const supported=new Set([9,'dario',1,5,'rally',10,8,'fly','bash','wow','fanto'])
+const supported=new Set([9,'dario',1,'rally',10,8,'fly','bash','wow','fanto'])
 // Curated by input design, independently of whether the game also accepts a pad.
 // Prefer direct manipulation, dedicated touch controls or precision mouse aiming.
 const inputs=new Map()
@@ -41,14 +34,14 @@ function tagInputs(id,values){
  if(valid.length)inputs.set(id,valid)
 }
 // Dragging, tapping and selecting objects on a board, map or canvas.
-for(const id of ['craft','wen','mudwater','swamp-civilization','little-lives','apeville','swampmon-pocket','pawhold'])
+for(const id of ['craft','wen','mudwater','swamp-civilization','swampmon-pocket'])
  tagInputs(id,['touch','mouse'])
 // On-screen steering, movement sticks or action buttons.
 for(const id of ['cap','tiny','bash','eyrie','dario',9,8,1,2,'black-salt','apekart','bike-lisbon','homestead',
  'one-more-box','project-skyroad','too-close','lego-sky','descenso'])
  tagInputs(id,['touch'])
 // Precision camera, aim and combat. Some also have mobile controls.
-for(const id of ['breakline','komodo-kings','grand-escapes','boosted-volleyball',5])
+for(const id of ['breakline','komodo-kings','grand-escapes','boosted-volleyball'])
  tagInputs(id,['keyboard'])
 tagInputs('wow',['touch','keyboard'])
 function inputLabel(id){
@@ -65,7 +58,6 @@ review('craft',9,9,9,8,'Turning steam into mud and then brick made it hard to st
 review('bash',9,8,9,6,'Quick knockouts make for great rematches, though eight fighters are hard to track.')
 review('mudwater',8,9,8,6,'Upgrading a card to steal back a square felt great once the placement rules clicked.')
 review('swampmon-pocket',8,7,8,8,'Rain weakened my fire starter. Seeing the catch odds made the next move an interesting gamble.')
-review('neon',7,7,5,8,'Picking the ghostline paid off, but the chase left little room to improvise.')
 // Only publish for a current title at its exact play URL. Keep initial scores as fallback.
 function applyReviews(rows){
  if(!Array.isArray(rows))return
