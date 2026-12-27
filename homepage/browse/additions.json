@@ -252,5 +252,29 @@
     "xbox": true,
     "evidence": "Xbox buttons, stick controls, D-pad powers and menu navigation in https://html-classic.itch.zone/html/21965771/komodo/input.js. Developer reports limited controller testing.",
     "source": "https://x.com/hanifproduktif/status/2136816368649633963"
+  },
+  {
+    "id": "descenso",
+    "title": "Descenso",
+    "genre": "Sports",
+    "description": "Race downhill on a mountain bike. Take on 299 other riders in the snow at Glaciar Blanco or tackle the old town course.",
+    "url": "https://kalaanakonda.github.io/descenso/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/descenso.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Sticks steer and lean, triggers pedal and brake, and face buttons control tricks in https://kalaanakonda.github.io/descenso/assets/B5IJDSn9.js",
+    "source": "https://x.com/suriadesign/status/2137204747455402114"
+  },
+  {
+    "id": "dacia-rally",
+    "title": "1300Rally",
+    "genre": "Racing",
+    "description": "Drive a classic Dacia through changing weather on the Transalpina mountain road or battle AI rivals on dirt circuits.",
+    "url": "https://1300rally.xyz/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/dacia-rally.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Standard gamepad steering, triggers and menu navigation in https://1300rally.xyz/rally.js?v=0865629ce187",
+    "source": "https://x.com/theducuraducu/status/2136911444528500816"
   }
 ]
