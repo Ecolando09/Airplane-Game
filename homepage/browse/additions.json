@@ -300,5 +300,21 @@
     "xbox": true,
     "evidence": "Gamepad polling, steering, handbrake and camera controls in https://grand.luxuryescapes.capetown/builds/1e01aa6/assets/main-BHSTor5T.js",
     "source": "https://x.com/sudo_eugene/status/2137205516661309927"
+  },
+  {
+    "id": "aftershift-gt",
+    "title": "Aftershift GT — Spillway Circuit",
+    "genre": "Racing",
+    "description": "Race the blue GT across an alpine gorge. Launch off the ramp, fold your wings before the tunnel and boost to the finish. Requires WebGL 2.",
+    "url": "https://aftershift-rush.vercel.app/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/aftershift-gt.jpg",
+    "added": "2026-12-27",
+    "xbox": false,
+    "evidence": "Keyboard and mobile controls documented in https://aftershift-rush.vercel.app/play.mjs. Controller gameplay not verified.",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://aftershift-rush.vercel.app/play.mjs",
+    "source": "https://x.com/ektelligence/status/2137167236217671863"
   }
 ]
