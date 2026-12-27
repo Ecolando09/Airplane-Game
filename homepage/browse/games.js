@@ -88,6 +88,7 @@ for(const [id] of games){
  added.set(id,'2026-12-27')
  images.set(id,'/browse/'+id+'.jpg')
 }
+images.set('rain','/browse/rain-a7fa6e31de04.jpg')
 const displayDate=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
 function isNew(date,now=Date.now()){
  const age=now-Date.parse(date+'T00:00:00Z')
