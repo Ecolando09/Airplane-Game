@@ -240,5 +240,17 @@
     "xbox": true,
     "evidence": "Standard gamepad mapping for movement, aiming, leaning, triggers and menu actions at https://breakline-speedball.openai.chatgpt.site/input.mjs",
     "source": "https://x.com/jankrom123/status/2136607035428839619"
+  },
+  {
+    "id": "komodo-kings",
+    "title": "Komodo Kings",
+    "genre": "Action",
+    "description": "Hunt across six islands as a Komodo hatchling. Eat birds to grow wings or hunt venomous prey to evolve a stinger. Beta.",
+    "url": "https://produktifstudio.itch.io/komodo-kings",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/komodo-kings.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Xbox buttons, stick controls, D-pad powers and menu navigation in https://html-classic.itch.zone/html/21965771/komodo/input.js. Developer reports limited controller testing.",
+    "source": "https://x.com/hanifproduktif/status/2136816368649633963"
   }
 ]
