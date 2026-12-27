@@ -15,6 +15,71 @@ const games=[
  [3,'No Flat Ground','Sports','Race a mountain bike through narrow alleys and down flights of stone stairs.'],
  [11,'Low Sun','Arcade','Carve down a winding coastal road on a longboard as the sun sets.']
 ]
+const catalog = [
+ ['rain','Rain Stage VIII · Apex Trails','Racing','Ride a 6 km motorcycle rally in the rain. Practice seven sectors or race your best ghost.','https://rain-stage-viii.dsaroha231.workers.dev/'],
+ ['fly','Fly Pieter','Simulation','Take off in a prop plane and explore a shared sky. Use both sticks to fly and the triggers for power.','https://fly.pieter.com/'],
+ ['bash','Bash Fighter','Action','Knock rivals off a platform in battles with up to 20 fighters, including bots.','https://bashfighter.com/'],
+ ['wen','WenWare','Puzzle','Search a panoramic scene for clues, then guess the place and year.','https://wen-ware.com/'],
+ ['cap','A Game About Capybaras Delivering Food','Arcade','Balance a stack of orders on a scooter as you deliver food around Capywood.','https://capybara-vibejam26.leocoout.dev/'],
+ ['wow','World of ClaudeCraft','Simulation','Choose a class, explore dungeons and team up for raids in a shared fantasy world.','https://worldofclaudecraft.com/'],
+ ['taxi','The Great Taxi Assignment','Racing','Pick up fares and race the clock through the streets of 1980s Vibe City.','https://great-taxi-assignment.netlify.app/'],
+ ['tiny','Tiny Skies','Simulation','Explore a miniature world with friends by biplane, flying carpet or boat.','https://tinyskies.vercel.app/'],
+ ['fanto','Fanto’s Mega-Mart','Arcade','Steer a rocket-powered shopping cart through the aisles of a haunted supermarket.','https://fantos-megamart.vercel.app/'],
+ ['craft','Infinite Craft','Puzzle','Combine water, fire, wind and earth, then mix your discoveries to invent new things.','https://neal.fun/infinite-craft/'],
+ ['eyrie','Eyrie','Action','Catch spirits and feed the shrine as you defend it with other players.','https://playeyrie.com/'],
+ ['salt','Saltline','Action','Fight through a rain-soaked container port to disable three uplink relays.','https://claude.ai/artifact/BGY1SztrAYcJQHSsnHHGmp'],
+ ['neon','Neon Intercept','Action','Chase a courier through neon city streets in this first-person shooter.','https://foundplay.io/games/neon-intercept#play'],
+ ['vibe','Vibeware','Arcade','Play as a bot and work through a rapid series of miniature tasks.','https://vibeware.vercel.app/']
+]
+const genres=['Action','Racing','Sports','Arcade','Puzzle','Simulation']
+const supported=new Set([9,'dario',1,5,'rally',10,8,'fly','bash','wow','fanto'])
+const added=new Map(), images=new Map()
+for(const [id,,,,url] of catalog) links[id]=url
+games.unshift(...catalog)
+for(const [id] of games){
+ added.set(id,'2026-12-27')
+ images.set(id,'/browse/'+id+'.jpg')
+}
+const displayDate=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
+function isNew(date,now=Date.now()){
+ const age=now-Date.parse(date+'T00:00:00Z')
+ return age>=0&&age<7*86400000
+}
+function escapeHTML(value){
+ return value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+}
+function https(value){
+ try{
+  const u=new URL(value)
+  return u.protocol==='https:'&&!u.username&&!u.password
+ }catch{return false}
+}
+function addEntries(rows){
+ if(!Array.isArray(rows))return
+ const fresh=[]
+ const urls=new Set(Object.values(links))
+ for(const row of rows){
+  if(!row||typeof row!=='object')continue
+  const {id,title,genre,description,url,image,added:date,xbox,evidence}=row
+  if(![id,title,description,url,image,date].every(x=>typeof x==='string'&&x.trim())||
+   !/^[a-z][a-z0-9-]{0,65}$/.test(id)||id in links||urls.has(url)||!genres.includes(genre)||
+   !https(url)||!https(image)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||
+   new Date(date).toISOString().slice(0,10)!==date||Date.parse(date)>Date.now())continue
+  links[id]=url
+  urls.add(url)
+  images.set(id,image)
+  added.set(id,date)
+  if(xbox===true&&typeof evidence==='string'&&evidence.includes('https://'))supported.add(id)
+  fresh.unshift([id,title,genre,description])
+ }
+ if(!fresh.length)return
+ const focus=document.activeElement?.closest?.('article')?.querySelector('a')?.href
+ games.unshift(...fresh)
+ games.sort((a,b)=>added.get(b[0]).localeCompare(added.get(a[0])))
+ render()
+ if(focus)Array.from(list.querySelectorAll('article a')).find(a=>a.href===focus)?.focus()
+}
+
 const paths={
  heart:'M20.5 5.5a5.5 5.5 0 0 0-8 .2L12 6.3l-.5-.6a5.5 5.5 0 1 0-8 7.5L12 21l8.5-7.8a5.5 5.5 0 0 0 0-7.7Z',
  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -30,14 +95,19 @@ try{saved=new Set(JSON.parse(localStorage.latlas||'[]'))}catch{}
 function render(){
  $('#browse').ariaPressed=String(!favorites)
  $('#favorites').ariaPressed=String(favorites)
- $('#genres').innerHTML=['All games','Action','Racing','Sports','Arcade','Simulation'].map(g=>`<button aria-pressed="${genre===g}">${g}</button>`).join('')
+ $('#genres').innerHTML=['All games','Xbox','New',...genres].map(g=>`<button aria-pressed="${genre===g}">${g}</button>`).join('')
  const visible=games.filter(([id,title,category,desc])=>
- (!favorites||saved.has(id))&&(genre==='All games'||genre===category)&&
+ (!favorites||saved.has(id))&&(genre==='All games'||genre===category||(genre==='Xbox'&&supported.has(id))||(genre==='New'&&isNew(added.get(id))))&&
  [title,category,desc].join(' ').toLowerCase().includes(input.value.trim().toLowerCase()))
- list.innerHTML=visible.map(([id,title,category,desc])=>`<article>
- <a target="_blank" rel="noopener" href="${links[id]}"><img src="/browse/${id}.jpg" alt="${title} gameplay"><small>${category}</small>
- <h2>${title}${icon('arrow')}</h2><p>${desc}</p></a>
- <button aria-label="Favorite ${title}" aria-pressed="${saved.has(id)}">${icon('heart')}</button></article>`).join('')||
+ list.innerHTML=visible.map(([id,title,category,desc])=>{
+ const date=added.get(id), pad=supported.has(id)
+ return `<article>
+ <a target="_blank" rel="noopener" href="${escapeHTML(links[id])}"><img loading="lazy" referrerpolicy="no-referrer" src="${escapeHTML(images.get(id))}" alt="${escapeHTML(title)} preview"><small>${isNew(date)?'<strong>New</strong>':''}${category}</small>
+ <h2>${escapeHTML(title)}${icon('arrow')}</h2><p>${escapeHTML(desc)}</p>
+ <div class="details"><div class="${pad?'supported':''}">${pad?'Xbox controller supported':'Controller gameplay not verified'}</div>
+ <time datetime="${date}">Date added · ${displayDate.format(new Date(date))}</time></div></a>
+ <button aria-label="Favorite ${escapeHTML(title)}" aria-pressed="${saved.has(id)}">${icon('heart')}</button></article>`
+ }).join('')||
  `<div class="empty">${favorites&&!saved.size?'Tap a heart to save your favorite games here.':'No games match your filters.'}<button>Browse all games</button></div>`
  list.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
  if(!visible.length)return reset(false)
@@ -59,3 +129,9 @@ $('#browse').onclick=()=>reset(false)
 $('#genres').onclick=e=>{if(e.target.matches('button')){genre=e.target.textContent;render();$('#genres [aria-pressed=true]').focus()}}
 input.oninput=render
 render()
+if(typeof window!=='undefined'){
+ const feed='https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/additions.json'
+ fetch(feed,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'})
+  .then(response=>response.ok?response.json():[]).then(addEntries)
+  .catch(()=>console.warn('Daily additions unavailable. Showing the built-in games.'))
+}
