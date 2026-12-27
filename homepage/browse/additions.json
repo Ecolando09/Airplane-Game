@@ -228,5 +228,17 @@
     "source": "https://play.latlas.lol/lego-sky.html",
     "localMode": "split",
     "localEvidence": "https://github.com/Ecolando09/Airplane-Game/blob/b3b64f0bc0e708ec3899a091bb8f7ef338dad44e/src/splitscreen.js"
+  },
+  {
+    "id": "breakline",
+    "title": "Breakline · 5v5 Speedball",
+    "genre": "Action",
+    "description": "Pick a paintball marker, sprint between bunkers and hit the opposing team’s buzzer in a first-person 5v5 match. Requires WebGPU.",
+    "url": "https://breakline-speedball.openai.chatgpt.site/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/breakline.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Standard gamepad mapping for movement, aiming, leaning, triggers and menu actions at https://breakline-speedball.openai.chatgpt.site/input.mjs",
+    "source": "https://x.com/jankrom123/status/2136607035428839619"
   }
 ]
