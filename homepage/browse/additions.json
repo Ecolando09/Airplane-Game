@@ -399,5 +399,55 @@
     ],
     "inputEvidence": "https://hillraisers.milespember.com/",
     "source": "https://x.com/MilesPember/status/2136952921887834175"
+  },
+  {
+    "id": "geezer-kart",
+    "title": "Geezer Kart",
+    "genre": "Racing",
+    "description": "Hop into drifts and sling items at seven rival racers. Race online or share a keyboard for two-player split screen on desktop.",
+    "url": "https://geezer-kart.chatforce.com/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/geezer-kart.jpg",
+    "added": "2026-12-27",
+    "xbox": false,
+    "evidence": "Touch steering and split keyboard controls. Controller gameplay not verified. https://games.chatforce.gg/api/games/9c0363fc-0d34-4cfa-8a6c-5c5f188dded3/play/assets/index-CnoSRKxH.js",
+    "localMode": "split",
+    "localEvidence": "https://games.chatforce.gg/api/games/9c0363fc-0d34-4cfa-8a6c-5c5f188dded3/play/assets/index-CnoSRKxH.js",
+    "source": "https://geezer-kart.chatforce.com/",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://games.chatforce.gg/api/games/9c0363fc-0d34-4cfa-8a6c-5c5f188dded3/play/assets/index-CnoSRKxH.js"
+  },
+  {
+    "id": "aidens-revenge",
+    "title": "Aiden’s Revenge",
+    "genre": "Action",
+    "description": "Team up with up to three friends to rescue Aiden’s family. Chain punches into flying kicks and unleash a super attack when your power bar fills.",
+    "url": "https://aidens-revenge.pages.dev/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/aidens-revenge.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "In-game controls list four gamepads, stick or D-pad movement and X/B/A/Y attacks, kicks, jumps and supers. https://aidens-revenge.pages.dev/assets/index-BDFYTUdJ.js",
+    "localMode": "shared",
+    "localEvidence": "https://aidens-revenge.pages.dev/assets/index-BDFYTUdJ.js",
+    "source": "https://aidens-revenge.pages.dev/"
+  },
+  {
+    "id": "zero-g-apex",
+    "title": "Zero-G Apex",
+    "genre": "Racing",
+    "description": "Airbrake through neon bends, ram rivals and boost from lap two. Race online or play split screen with two gamepads or one keyboard.",
+    "url": "https://zero-g-apex.chatforce.com/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/zero-g-apex.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Gamepad axes and buttons, two-pad split screen and touch stick controls. https://games.chatforce.gg/api/games/43718b97-49ac-485d-9009-e56244517708/play/assets/index-4boaWsj5.js",
+    "localMode": "split",
+    "localEvidence": "https://games.chatforce.gg/api/games/43718b97-49ac-485d-9009-e56244517708/play/assets/index-4boaWsj5.js",
+    "source": "https://zero-g-apex.chatforce.com/",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://games.chatforce.gg/api/games/43718b97-49ac-485d-9009-e56244517708/play/assets/index-4boaWsj5.js"
   }
 ]
