@@ -102,12 +102,6 @@
     "xbox": true
   },
   {
-    "id": "6",
-    "title": "Salmon Run",
-    "url": "https://salmon.petergostev.chatgpt.site",
-    "xbox": false
-  },
-  {
     "id": "2",
     "title": "Sand Wake",
     "url": "https://sandwake.apps.grok.bot",

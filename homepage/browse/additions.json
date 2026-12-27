@@ -316,5 +316,10 @@
     ],
     "inputEvidence": "https://aftershift-rush.vercel.app/play.mjs",
     "source": "https://x.com/ektelligence/status/2137167236217671863"
+  },
+  {
+    "removedUrl": "https://salmon.petergostev.chatgpt.site",
+    "removedOn": "2026-12-27",
+    "reason": "Salmon Run excluded by the gallery owner. Do not re-add."
   }
 ]
