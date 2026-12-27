@@ -17,6 +17,15 @@ function action(key){
   window.scrollTo(0,0)
   return selectCard(0)
  }
+ if(key==='LS'||key==='RS'){
+  if(key==='LS')$(localMode?'#shared':'#split').click()
+  else{
+   sort.selectedIndex=(sort.selectedIndex+1)%sort.options.length
+   render()
+  }
+  window.scrollTo(0,0)
+  return selectCard(0)
+ }
  if(key==='LT'||key==='RT'){
   $(key==='LT'?'#xbox':'#new').click()
   window.scrollTo(0,0)
@@ -44,7 +53,7 @@ function action(key){
  selectCard(i+delta)
 }
 document.addEventListener('keydown',e=>{
- if(e.target===input||e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.target===input||e.target===sort||e.ctrlKey||e.metaKey||e.altKey)return
  const key={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',Escape:'B',x:'X',y:'Y','[':'LB',']':'RB'}[e.key]
  if(key){e.preventDefault();action(key)}
 })
@@ -57,7 +66,7 @@ function poll(time){
  if(!pad){previous='';connected=false;return}
  const down=n=>pad.buttons[n]?.pressed
  const [x,y]=pad.axes
- const button=['A','B','X','Y','LB','RB','LT','RT'].find((_,i)=>down(i))
+ const button=['A','B','X','Y','LB','RB','LT','RT',null,null,'LS','RS'].find((key,i)=>key&&down(i))
  const direction=down(12)?'up':down(13)?'down':down(14)?'left':down(15)?'right':
   Math.max(Math.abs(x),Math.abs(y))<.55?'':Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up')
  const key=button||direction

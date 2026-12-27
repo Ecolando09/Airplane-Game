@@ -5,7 +5,7 @@ const games=[
  [9,'Sakura Touge','Racing','Drift through cherry blossoms on a Japanese mountain pass at golden hour.'],
  ['dario','Super Dario — The Crown Conduit','Action','Jump across a crumbling aqueduct, recover three stolen cores and take on Krag Ironjaw.'],
  [1,'Thin Air','Sports','Switch between skis and a speed wing to outrun an avalanche on a snowy mountain.'],
- [6,'Salmon Run','Arcade','Leap upstream as a salmon fillet and fight the current on your way home.'],
+ [6,'Salmon Run','Arcade','Orbit a mountain stream, splash the water and follow leaping salmon fillets. Requires WebGPU.'],
  [2,'Sand Wake','Action','Ride a giant sandworm, eat spice and leap onto rival worms to take control.'],
  [5,'Cats vs. Dogs','Action','Pick a side and team up in a colorful first-person battle for pet supremacy.'],
  ['rally','Trollvei 84','Racing','Race down a rain-slick forest road in a 1.5 km rally stage. Requires WebGPU.'],
@@ -28,11 +28,39 @@ const catalog = [
  ['craft','Infinite Craft','Puzzle','Combine water, fire, wind and earth, then mix your discoveries to invent new things.','https://neal.fun/infinite-craft/'],
  ['eyrie','Eyrie','Action','Catch spirits and feed the shrine as you defend it with other players.','https://playeyrie.com/'],
  ['salt','Saltline','Action','Fight through a rain-soaked container port to disable three uplink relays.','https://claude.ai/artifact/BGY1SztrAYcJQHSsnHHGmp'],
- ['neon','Neon Intercept','Action','Chase a courier through neon city streets in this first-person shooter.','https://foundplay.io/games/neon-intercept#play'],
+ ['neon','Neon Intercept','Action','Follow the courier, dodge obstacles and choose a route in an interactive video chase.','https://foundplay.io/games/neon-intercept#play'],
  ['vibe','Vibeware','Arcade','Play as a bot and work through a rapid series of miniature tasks.','https://vibeware.vercel.app/']
 ]
 const genres=['Action','Racing','Sports','Arcade','Puzzle','Simulation']
 const supported=new Set([9,'dario',1,5,'rally',10,8,'fly','bash','wow','fanto'])
+// First impressions. Keep missing scores distinct from zero.
+const reviews=new Map()
+function review(id,fun,controls,replay,clarity,note){
+ const score=Math.round((40*fun+25*controls+20*replay+15*clarity)/10)/10
+ reviews.set(id,{score,note})
+}
+review('craft',9,9,9,8,'Turning steam into mud and then brick made it hard to stop experimenting.')
+review('bash',9,8,9,6,'Quick knockouts make for great rematches, though eight fighters are hard to track.')
+review('mudwater',8,9,8,6,'Upgrading a card to steal back a square felt great once the placement rules clicked.')
+review('swampmon-pocket',8,7,8,8,'Rain weakened my fire starter. Seeing the catch odds made the next move an interesting gamble.')
+review('neon',7,7,5,8,'Picking the ghostline paid off, but the chase left little room to improvise.')
+function rating(id){
+ const r=reviews.get(id)
+ if(!r)return '<div class="unrated">Not yet rated</div>'
+ return `<div class="rating"><strong>${r.score.toFixed(1)} / 10</strong><div aria-hidden="true" style="--fill:${Math.round(r.score*10)}%"></div></div><div class="note">${escapeHTML(r.note)}</div>`
+}
+// These modes use one camera. Online rooms alone do not qualify.
+const modes=new Map([
+ ['bash',{shared:'2 players · Local match'}],
+ [8,{shared:'2 players · Versus'}],
+ ['tabletop-champions',{shared:'Up to 4 · Party'}],
+ ['apekart',{shared:'2 players · Boss co-op'}]
+])
+function localLabel(id){
+ const m=modes.get(id)
+ return ['split','shared'].filter(k=>m?.[k]).map(k=>
+  `<div class="local">${k==='split'?'Split':'Shared'} screen${m[k]===true?'':' · '+escapeHTML(m[k])}</div>`).join('')
+}
 const added=new Map(), images=new Map()
 for(const [id,,,,url] of catalog) links[id]=url
 games.unshift(...catalog)
@@ -78,6 +106,8 @@ function addEntries(rows){
   images.set(id,image)
   added.set(id,date)
   if(xbox===true&&typeof evidence==='string'&&evidence.includes('https://'))supported.add(id)
+  if(['split','shared'].includes(row.localMode)&&https(row.localEvidence))
+   modes.set(id,{...modes.get(id),[row.localMode]:true})
   fresh.unshift([id,title,genre,description])
  }
  if(!fresh.length&&!changed)return
@@ -98,6 +128,12 @@ const paths={
 const icon=name=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 document.querySelectorAll('i').forEach(i=>i.innerHTML=icon(i.dataset.icon))
 const $=s=>document.querySelector(s), input=$('input'), list=$('#games')
+let localMode=''
+const sort=$('#sort')
+sort.onchange=render
+for(const mode of ['split','shared']){
+ $('#'+mode).onclick=()=>{localMode=localMode===mode?'':mode;render()}
+}
 let xboxOnly=false, newOnly=false
 let saved=new Set(), favorites=false, genre='All genres'
 try{saved=new Set(JSON.parse(localStorage.latlas||'[]'))}catch{}
@@ -106,22 +142,31 @@ function render(){
  $('#favorites').ariaPressed=String(favorites)
  $('#genres').innerHTML=['All genres',...genres].map(g=>`<button aria-pressed="${genre===g}">${g}</button>`).join('')
  const visible=games.filter(([id,title,category,desc])=>
- (!favorites||saved.has(id))&&(genre==='All genres'||genre===category )&&(!xboxOnly||supported.has(id))&&(!newOnly||isNew(added.get(id)))&&
+ (!localMode||modes.get(id)?.[localMode])&&(!favorites||saved.has(id))&&(genre==='All genres'||genre===category )&&(!xboxOnly||supported.has(id))&&(!newOnly||isNew(added.get(id)))&&
  [title,category,desc].join(' ').toLowerCase().includes(input.value.trim().toLowerCase()))
+ if(sort.value==='high'||sort.value==='low'){
+  const sign=sort.value==='high'?-1:1
+  visible.sort(([a],[b])=>{
+   const left=reviews.get(a),right=reviews.get(b)
+   if(!left||!right)return Number(!!right)-Number(!!left)
+   return sign*(left.score-right.score)
+  })
+ }
+ for(const mode of ['split','shared'])$('#'+mode).ariaPressed=String(localMode===mode)
  $('#xbox').ariaPressed=String(xboxOnly)
  $('#new').ariaPressed=String(newOnly)
  $('#count').textContent=visible.length+(visible.length===1?' game':' games')
- $('#clear').hidden=!(xboxOnly||newOnly||genre!=='All genres'||input.value)
+ $('#clear').hidden=!(localMode||xboxOnly||newOnly||genre!=='All genres'||input.value)
  list.innerHTML=visible.map(([id,title,category,desc])=>{
  const date=added.get(id), pad=supported.has(id)
  return `<article>
  <a target="_blank" rel="noopener" href="${escapeHTML(links[id])}"><img loading="lazy" referrerpolicy="no-referrer" src="${escapeHTML(images.get(id))}" alt="${escapeHTML(title)} preview"><small>${isNew(date)?'<strong>New</strong>':''}${category}</small>
  <h2>${escapeHTML(title)}${icon('arrow')}</h2><p>${escapeHTML(desc)}</p>
- <div class="details"><div class="${pad?'supported':''}">${pad?'Xbox controller supported':'Controller gameplay not verified'}</div>
+ <div class="details">${rating(id)}${localLabel(id)}<div class="${pad?'supported':''}">${pad?'Xbox controller supported':'Controller gameplay not verified'}</div>
  <time datetime="${date}">Date added · ${displayDate.format(new Date(date))}</time></div></a>
  <button aria-label="Favorite ${escapeHTML(title)}" aria-pressed="${saved.has(id)}">${icon('heart')}</button></article>`
  }).join('')||
- `<div class="empty">${favorites&&!saved.size?'Tap a heart to save your favorite games here.':'No games match your filters.'}<button>Browse all games</button></div>`
+ `<div class="empty">${localMode==='split'&&!games.some(([id])=>modes.get(id)?.split)?'No split-screen games confirmed yet. Try Shared screen for local games with one view.':favorites&&!saved.size?'Tap a heart to save your favorite games here.':'No games match your filters.'}<button>Browse all games</button></div>`
  list.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
  if(!visible.length)return reset(false)
  const id=visible[i][0]
@@ -140,7 +185,7 @@ function render(){
 $('#xbox').onclick=()=>{xboxOnly=!xboxOnly;render()}
 $('#new').onclick=()=>{newOnly=!newOnly;render()}
 $('#clear').onclick=()=>reset(favorites)
-function reset(mode){favorites=mode;xboxOnly=false;newOnly=false;genre='All genres';input.value='';render()}
+function reset(mode){favorites=mode;localMode='';xboxOnly=false;newOnly=false;genre='All genres';input.value='';render()}
 $('#favorites').onclick=()=>reset(true)
 $('#browse').onclick=()=>reset(false)
 $('#genres').onclick=e=>{if(e.target.matches('button')){genre=e.target.textContent;render();$('#genres [aria-pressed=true]').focus()}}
