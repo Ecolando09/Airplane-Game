@@ -32,6 +32,7 @@
     }
   }, { rootMargin: '-45% 0px -50% 0px' });
   for (const a of links) {
+    if (!a.getAttribute('href').startsWith('#')) continue;
     const s = document.querySelector(a.getAttribute('href'));
     if (s) spy.observe(s);
   }
