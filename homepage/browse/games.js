@@ -44,10 +44,30 @@ review('bash',9,8,9,6,'Quick knockouts make for great rematches, though eight fi
 review('mudwater',8,9,8,6,'Upgrading a card to steal back a square felt great once the placement rules clicked.')
 review('swampmon-pocket',8,7,8,8,'Rain weakened my fire starter. Seeing the catch odds made the next move an interesting gamble.')
 review('neon',7,7,5,8,'Picking the ghostline paid off, but the chase left little room to improvise.')
+// Only publish for a current title at its exact play URL. Keep initial scores as fallback.
+function applyReviews(rows){
+ if(!Array.isArray(rows))return
+ const ids=new Map(games.map(([id])=>[String(id),id]))
+ let changed=false
+ for(const r of rows){
+  const id=ids.get(r?.id)
+  if(id===undefined||links[id]!==r.url||!Number.isFinite(r.score)||r.score<0||r.score>10||
+   !Number.isInteger(r.seconds)||r.seconds<300||r.seconds>3600||
+   typeof r.note!=='string'||!r.note.trim()||r.note.length>220||
+   !/^\d{4}-\d{2}-\d{2}$/.test(r.reviewed)||!Number.isFinite(Date.parse(r.reviewed)))continue
+  reviews.set(id,{score:r.score,note:r.note,seconds:r.seconds,reviewed:r.reviewed,padInputs:r.padInputs})
+  changed=true
+ }
+ if(!changed)return
+ const focus=document.activeElement?.closest?.('article')?.querySelector('a')?.href
+ render()
+ if(focus)Array.from(list.querySelectorAll('article a')).find(a=>a.href===focus)?.focus({preventScroll:true})
+}
 function rating(id){
  const r=reviews.get(id)
  if(!r)return '<div class="unrated">Not yet rated</div>'
- return `<div class="rating"><strong>${r.score.toFixed(1)} / 10</strong><div aria-hidden="true" style="--fill:${Math.round(r.score*10)}%"></div></div><div class="note">${escapeHTML(r.note)}</div>`
+ const byline=r.seconds?`<div class="byline">AI playtest · ${Math.floor(r.seconds/60)} min · ${displayDate.format(new Date(r.reviewed))}${Number.isInteger(r.padInputs)&&r.padInputs>=3?' · Simulated pad':''}</div>`:''
+ return `<div class="rating"><strong>${r.score.toFixed(1)} / 10</strong><div aria-hidden="true" style="--fill:${Math.round(r.score*10)}%"></div></div><div class="note">${byline}${escapeHTML(r.note)}</div>`
 }
 // These modes use one camera. Online rooms alone do not qualify.
 const modes=new Map([
@@ -191,7 +211,12 @@ input.oninput=render
 render()
 if(typeof window!=='undefined'){
  const feed='https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/additions.json'
- fetch(feed,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'})
+ const loaded=fetch(feed,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'})
   .then(response=>response.ok?response.json():[]).then(addEntries)
   .catch(()=>console.warn('Daily additions unavailable. Showing the built-in games.'))
+ const reviewFeed='https://raw.githubusercontent.com/Ecolando09/Airplane-Game/latlas-reviews/reviews.json'
+ Promise.all([loaded,fetch(reviewFeed,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-cache'})
+  .then(response=>response.ok?response.json():[])])
+  .then(([,rows])=>applyReviews(rows))
+  .catch(()=>console.warn('AI reviews unavailable. Showing initial ratings.'))
 }

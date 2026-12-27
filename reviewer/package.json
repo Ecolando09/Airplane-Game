@@ -1,0 +1,1 @@
+{"name":"latlas-reviewer","private":true,"version":"1.0.0","type":"module","engines":{"node":">=22"},"scripts":{"test":"node --test"},"dependencies":{"playwright-core":"1.56.1","jpeg-js":"0.4.4"}}

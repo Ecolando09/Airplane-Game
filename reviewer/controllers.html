@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latlas Play • Couch check</title>
+<style>
+*{box-sizing:border-box}body{margin:5vh 6vw;color:#faf8ff;background:#101019;font:1.45vw system-ui}h1{font-size:3.4vw;margin:0}b{color:#ff78a6}main{display:grid;grid-template-columns:1fr 1fr;gap:1.3vw;margin:3vh 0}
+article{border:2px solid #353145;background:#1b1b29;border-radius:1vw;padding:1.6vw;min-height:23vh}article.on{border-color:#76e4c1}h2{margin:0;font-size:2vw}small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}output{display:block;margin-top:1vh;color:#76e4c1}p{color:#cfcbdd}#stats{float:right}
+</style>
+<div id="stats"></div><h1>Latlas <b>Play</b> / Couch check</h1>
+<p>Connect each 8BitDo in XInput mode, then press A on each. Move the sticks and squeeze the triggers. Press F11 for full screen.</p>
+<main></main><p>Chrome viewport and page refresh only. Set the projector to 3840 × 2160 at 60 Hz in Windows Display settings. Try 2560 × 1440 if games stutter. This check runs locally.</p>
+<script>
+const names='A B X Y LB RB LT RT View Menu LS RS Up Down Left Right Guide'.split(' ')
+const cards=Array.from({length:4},(_,i)=>{
+ const card=document.createElement('article')
+ card.innerHTML='<h2>Player '+(i+1)+'</h2><small></small><output></output><output></output>'
+ document.querySelector('main').append(card)
+ return card
+})
+let t=performance.now(),frames=0
+function tick(now){
+ frames++
+ if(now-t>=1000){
+  document.querySelector('#stats').textContent=innerWidth+' × '+innerHeight+' CSS px • '+Math.round(1000*frames/(now-t))+' fps'
+  t=now;frames=0
+ }
+ const pads=Array.from(navigator.getGamepads()).filter(Boolean)
+ cards.forEach((card,i)=>{
+  const p=pads[i],el=card.children
+  card.classList.toggle('on',!!p)
+  el[1].textContent=p?p.id:'Waiting for controller'
+  el[2].textContent=p?(p.mapping||'Nonstandard')+' • '+p.axes.slice(0,4).map(x=>x.toFixed(2)).join('   '):''
+  el[3].textContent=p?p.buttons.map((b,j)=>b.pressed?names[j]||j:'').filter(Boolean).join('  '):''
+ })
+ requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+</script></html>

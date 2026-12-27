@@ -95,3 +95,4 @@ small strong{display:inline-block;color:var(--pink);margin-right:9px;text-transf
 .local{color:#a9caff;margin-bottom:6px}
 @media(max-width:1000px){aside .wrap{flex-wrap:wrap;gap:5px;font-size:.8rem}}
 @media(max-width:720px){.refine output{margin-left:0}#sort{margin-left:auto}}
+.byline{color:#ffcf77;font-size:.81rem;font-weight:500;margin-bottom:4px}

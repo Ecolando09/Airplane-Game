@@ -1,0 +1,8 @@
+{
+  "model": "gpt-4.1-mini",
+  "minutes": 5,
+  "dailyLimit": 2,
+  "callsPerGame": 85,
+  "retryDays": 7,
+  "skip": []
+}
