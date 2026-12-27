@@ -128,12 +128,10 @@ const paths={
 const icon=name=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 document.querySelectorAll('i').forEach(i=>i.innerHTML=icon(i.dataset.icon))
 const $=s=>document.querySelector(s), input=$('input'), list=$('#games')
-let localMode=''
+let localOnly=false
 const sort=$('#sort')
 sort.onchange=render
-for(const mode of ['split','shared']){
- $('#'+mode).onclick=()=>{localMode=localMode===mode?'':mode;render()}
-}
+$('#local').onclick=()=>{localOnly=!localOnly;render()}
 let xboxOnly=false, newOnly=false
 let saved=new Set(), favorites=false, genre='All genres'
 try{saved=new Set(JSON.parse(localStorage.latlas||'[]'))}catch{}
@@ -142,7 +140,7 @@ function render(){
  $('#favorites').ariaPressed=String(favorites)
  $('#genres').innerHTML=['All genres',...genres].map(g=>`<button aria-pressed="${genre===g}">${g}</button>`).join('')
  const visible=games.filter(([id,title,category,desc])=>
- (!localMode||modes.get(id)?.[localMode])&&(!favorites||saved.has(id))&&(genre==='All genres'||genre===category )&&(!xboxOnly||supported.has(id))&&(!newOnly||isNew(added.get(id)))&&
+ (!localOnly||modes.has(id))&&(!favorites||saved.has(id))&&(genre==='All genres'||genre===category )&&(!xboxOnly||supported.has(id))&&(!newOnly||isNew(added.get(id)))&&
  [title,category,desc].join(' ').toLowerCase().includes(input.value.trim().toLowerCase()))
  if(sort.value==='high'||sort.value==='low'){
   const sign=sort.value==='high'?-1:1
@@ -152,11 +150,11 @@ function render(){
    return sign*(left.score-right.score)
   })
  }
- for(const mode of ['split','shared'])$('#'+mode).ariaPressed=String(localMode===mode)
+ $('#local').ariaPressed=String(localOnly)
  $('#xbox').ariaPressed=String(xboxOnly)
  $('#new').ariaPressed=String(newOnly)
  $('#count').textContent=visible.length+(visible.length===1?' game':' games')
- $('#clear').hidden=!(localMode||xboxOnly||newOnly||genre!=='All genres'||input.value)
+ $('#clear').hidden=!(localOnly||xboxOnly||newOnly||genre!=='All genres'||input.value)
  list.innerHTML=visible.map(([id,title,category,desc])=>{
  const date=added.get(id), pad=supported.has(id)
  return `<article>
@@ -166,7 +164,7 @@ function render(){
  <time datetime="${date}">Date added · ${displayDate.format(new Date(date))}</time></div></a>
  <button aria-label="Favorite ${escapeHTML(title)}" aria-pressed="${saved.has(id)}">${icon('heart')}</button></article>`
  }).join('')||
- `<div class="empty">${localMode==='split'&&!games.some(([id])=>modes.get(id)?.split)?'No split-screen games confirmed yet. Try Shared screen for local games with one view.':favorites&&!saved.size?'Tap a heart to save your favorite games here.':'No games match your filters.'}<button>Browse all games</button></div>`
+ `<div class="empty">${favorites&&!saved.size?'Tap a heart to save your favorite games here.':'No games match your filters.'}<button>Browse all games</button></div>`
  list.querySelectorAll('button').forEach((button,i)=>button.onclick=()=>{
  if(!visible.length)return reset(false)
  const id=visible[i][0]
@@ -185,7 +183,7 @@ function render(){
 $('#xbox').onclick=()=>{xboxOnly=!xboxOnly;render()}
 $('#new').onclick=()=>{newOnly=!newOnly;render()}
 $('#clear').onclick=()=>reset(favorites)
-function reset(mode){favorites=mode;localMode='';xboxOnly=false;newOnly=false;genre='All genres';input.value='';render()}
+function reset(mode){favorites=mode;localOnly=false;xboxOnly=false;newOnly=false;genre='All genres';input.value='';render()}
 $('#favorites').onclick=()=>reset(true)
 $('#browse').onclick=()=>reset(false)
 $('#genres').onclick=e=>{if(e.target.matches('button')){genre=e.target.textContent;render();$('#genres [aria-pressed=true]').focus()}}

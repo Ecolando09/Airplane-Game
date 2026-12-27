@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latlas Play — Browse browser games</title>
 <meta name="description" content="Find free browser games, preview gameplay and save your favorites on Latlas Play.">
-<link rel="stylesheet" href="/browse/style.css?v=28">
+<link rel="stylesheet" href="/browse/style.css?v=29">
 <header><div class="wrap">
 <a href="/browse" class="logo"><svg viewBox="0 0 26 16" fill="#ff709d" aria-hidden="true"><path d="M4 0h6v2h6V0h6v2h2v4h2v10h-6v-2h-2v-2H8v2H6v2H0V6h2V2h2Z"/><path fill="#10101a" d="M6 4h2v2h2v2H8v2H6V8H4V6h2Zm10 3h2v2h-2zm4-3h2v2h-2z"/></svg>Latlas<span>Play</span></a>
 <nav><button id="browse" aria-pressed="true"><i data-icon="grid"></i>Browse</button><button id="favorites" aria-pressed="false"><i data-icon="heart"></i>Favorites</button></nav>
@@ -14,17 +14,16 @@
 <div class="refine">
  <button id="xbox" aria-pressed="false"><kbd>LT</kbd> Xbox</button>
  <button id="new" aria-pressed="false"><kbd>RT</kbd> New</button>
- <button id="split" aria-pressed="false">Split screen</button>
- <button id="shared" aria-pressed="false">Shared screen</button>
+ <button id="local" aria-pressed="false"><kbd>LS</kbd> Local multiplayer</button>
  <button id="clear" hidden>Clear filters</button>
  <output id="count"></output>
  <select id="sort" aria-label="Sort games"><option value="date">Newest first</option><option value="high">Highest rated</option><option value="low">Lowest rated</option></select>
 </div>
 <details class="guide"><summary>Ratings &amp; local play</summary>
  <p>First impressions from short play sessions. Scores out of 10 weigh fun (40%), controls (25%), replay appeal (20%) and clarity (15%). Unrated games appear last when sorting by score.</p>
- <p>Split screen gives each local player a separate view. Shared screen puts everyone in the same view. Press the left stick to cycle local modes and the right stick to change sorting.</p></details>
+ <p>Split screen gives each local player a separate view. Shared screen puts everyone in the same view. Click the left stick to toggle Local multiplayer and the right stick to change sorting.</p></details>
 <div id="games" aria-live="polite"></div>
 <footer>Previews include gameplay, cover art and an illustrated Rain Stage title card. Sources include <a href="https://foundplay.io">Foundplay</a>, <a href="https://vibejam.com">Vibe Jam</a>, game creators, <a href="https://x.com/AlecInRealTime/status/2136847650423247340">@AlecInRealTime</a>, <a href="https://github.com/ChetasLua/super-mario-realism">ChetasLua</a> and <a href="https://rallybenchbymatthewabides.xyz/">Trollvei 84</a></footer>
 </main>
 <aside><div class="wrap"><b>✜</b> Move <b>A</b> Play <b>B</b> Back <b>X</b> Favorite <b>Y</b> Favorites <b>LB</b><b>RB</b> Genre <b>LS</b> Local <b>RS</b> Sort</div></aside>
-<script src="/browse/games.js?v=28"></script><script src="/browse/pad.js?v=28"></script></html>
+<script src="/browse/games.js?v=29"></script><script src="/browse/pad.js?v=29"></script></html>

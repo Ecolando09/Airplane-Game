@@ -18,7 +18,7 @@ function action(key){
   return selectCard(0)
  }
  if(key==='LS'||key==='RS'){
-  if(key==='LS')$(localMode?'#shared':'#split').click()
+  if(key==='LS')$('#local').click()
   else{
    sort.selectedIndex=(sort.selectedIndex+1)%sort.options.length
    render()
