@@ -1,1 +1,122 @@
-[]
+[
+  {
+    "id": "mudwater",
+    "title": "Mudwater",
+    "genre": "Puzzle",
+    "description": "Outplay a friend or the Oracle in a card duel with thirteen cards and nine spaces.",
+    "url": "https://www.theswampdock.com/mudwater/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/mudwater.jpg",
+    "added": "2026-12-27",
+    "xbox": false,
+    "evidence": "Controller gameplay not verified at https://www.theswampdock.com/mudwater/",
+    "source": "https://x.com/NGBxShpend/status/2136934930902859999"
+  },
+  {
+    "id": "swamp-civilization",
+    "title": "Swamp Civilization",
+    "genre": "Simulation",
+    "description": "Gather resources and build a town on stilts. Survive twelve nights of raids to face the Mire King.",
+    "url": "https://www.theswampdock.com/swamp-civilization/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/swamp-civilization.jpg",
+    "added": "2026-12-27",
+    "xbox": false,
+    "evidence": "Controller gameplay not verified at https://www.theswampdock.com/swamp-civilization/",
+    "source": "https://x.com/NGBxShpend/status/2136934930902859999"
+  },
+  {
+    "id": "little-lives",
+    "title": "Little Lives",
+    "genre": "Simulation",
+    "description": "Make a home in Bed-Stuy, meet the neighbors and invite friends over for supper.",
+    "url": "https://www.theswampdock.com/little-lives/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/little-lives.jpg",
+    "added": "2026-12-27",
+    "xbox": false,
+    "evidence": "Controller gameplay not verified at https://www.theswampdock.com/little-lives/",
+    "source": "https://x.com/NGBxShpend/status/2136934930902859999"
+  },
+  {
+    "id": "apeville",
+    "title": "ApeVille",
+    "genre": "Simulation",
+    "description": "Grow crops, raise animals and fill orders to turn a small plot into a thriving farm.",
+    "url": "https://www.theswampdock.com/apeville/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/apeville.jpg",
+    "added": "2026-12-27",
+    "xbox": false,
+    "evidence": "Controller gameplay not verified at https://www.theswampdock.com/apeville/",
+    "source": "https://x.com/NGBxShpend/status/2136934930902859999"
+  },
+  {
+    "id": "swampmon-pocket",
+    "title": "SwampMon Pocket",
+    "genre": "Action",
+    "description": "Raise monsters, win gym badges and build a Mudwater deck as you explore the Bellwake islands.",
+    "url": "https://www.theswampdock.com/swampmon-pocket/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/swampmon-pocket.jpg",
+    "added": "2026-12-27",
+    "xbox": false,
+    "evidence": "Controller gameplay not verified at https://www.theswampdock.com/swampmon-pocket/",
+    "source": "https://x.com/NGBxShpend/status/2136934930902859999"
+  },
+  {
+    "id": "shipauto",
+    "title": "Kosova Nights",
+    "genre": "Racing",
+    "description": "Find the keys in Gumnshita, race along the ridge and follow a family story across Kosovo.",
+    "url": "https://www.theswampdock.com/shipauto/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/shipauto.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Standard sticks, triggers and buttons in https://shipauto-dock.vercel.app/src/ui/gamepad.js",
+    "source": "https://x.com/NGBxShpend/status/2136934930902859999"
+  },
+  {
+    "id": "mudtopia",
+    "title": "Mudtopia: The Mudwater Crown",
+    "genre": "Action",
+    "description": "Hunt monsters, ride dragons and duel in Tidecourt on your own or with a friend.",
+    "url": "https://www.theswampdock.com/mudtopia/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/mudtopia.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Standard mapping in https://www.theswampdock.com/mudtopia/gamepad.js with movement and combat in main.js. Prompts may use PlayStation symbols.",
+    "source": "https://x.com/NGBxShpend/status/2136934930902859999"
+  },
+  {
+    "id": "apekart",
+    "title": "ApeKart",
+    "genre": "Racing",
+    "description": "Drift through Mango Cay, boost out of corners and unlock drivers and karts.",
+    "url": "https://www.theswampdock.com/apekart/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/apekart.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Standard gamepad steering, drift, brake and power-ups in https://www.theswampdock.com/assets/main-rW69T9x6.js",
+    "source": "https://x.com/NGBxShpend/status/2136934930902859999"
+  },
+  {
+    "id": "black-salt",
+    "title": "Black Salt: Convoy Raid",
+    "genre": "Action",
+    "description": "Chase a desert convoy, break through its armor and escape before the tanker explodes.",
+    "url": "https://black-salt-convoy.vercel.app/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/black-salt.jpg",
+    "added": "2026-12-27",
+    "xbox": false,
+    "evidence": "Controller gameplay not verified at https://black-salt-convoy.vercel.app/",
+    "source": "https://x.com/ektelligence/status/2136894547162771503"
+  },
+  {
+    "id": "tabletop-champions",
+    "title": "Tabletop Champions (Demo)",
+    "genre": "Racing",
+    "description": "Steer and drift toy cars around tabletop tracks in the free Season 1 demo.",
+    "url": "https://tabletop-champions.typeonce.games/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/tabletop-champions.jpg",
+    "added": "2026-12-27",
+    "xbox": true,
+    "evidence": "Studio documents full gamepad support for steering and drifting at https://typeonce.games/tabletop-champions",
+    "source": "https://x.com/SandroMaglione/status/2136899276454445110"
+  }
+]
