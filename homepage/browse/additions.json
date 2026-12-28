@@ -482,5 +482,22 @@
     ],
     "inputEvidence": "https://rapid-tide.vercel.app/",
     "source": "https://x.com/CaffinatedAK/status/2137334612825436258"
+  },
+  {
+    "id": "rainline",
+    "title": "Rainline",
+    "genre": "Racing",
+    "description": "Race three rivals along Mirage Coast as the city rises around you. Launch off a drawbridge, unfold your wings and land on the bay as a speedboat.",
+    "url": "https://rainline.openwebarcade.com/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/rainline.jpg",
+    "added": "2026-12-28",
+    "xbox": true,
+    "evidence": "Left stick to steer, triggers for throttle and brake, A for handbrake, B or X for nitro. https://github.com/marginsystems/rainline#run-it",
+    "inputs": [
+      "touch",
+      "keyboard"
+    ],
+    "inputEvidence": "https://github.com/marginsystems/rainline#run-it",
+    "source": "https://x.com/marginsystems/status/2137175930393211079"
   }
 ]
