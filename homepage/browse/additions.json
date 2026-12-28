@@ -449,5 +449,21 @@
       "touch"
     ],
     "inputEvidence": "https://games.chatforce.gg/api/games/43718b97-49ac-485d-9009-e56244517708/play/assets/index-4boaWsj5.js"
+  },
+  {
+    "id": "floor-is-lava",
+    "title": "The Floor Is Lava",
+    "genre": "Action",
+    "description": "Leap across the living room, glide with your cape and swing from the chandelier. Ride a tray down the burning stairs to beat your best time.",
+    "url": "https://flxrnc.github.io/the-floor-is-lava/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/floor-is-lava.jpg",
+    "added": "2026-12-28",
+    "xbox": true,
+    "evidence": "Gamepad sticks for movement and camera, D-pad and button controls. https://flxrnc.github.io/the-floor-is-lava/game.js",
+    "inputs": [
+      "keyboard"
+    ],
+    "inputEvidence": "https://github.com/flxrnc/the-floor-is-lava#controls",
+    "source": "https://x.com/Jakeronthia_/status/2137226920899035526"
   }
 ]
