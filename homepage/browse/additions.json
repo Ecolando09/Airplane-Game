@@ -499,5 +499,57 @@
     ],
     "inputEvidence": "https://github.com/marginsystems/rainline#run-it",
     "source": "https://x.com/marginsystems/status/2137175930393211079"
+  },
+  {
+    "id": "downhill-world",
+    "title": "Downhill World",
+    "genre": "Sports",
+    "description": "Race the clock on a mountain bike through the Alps, Canadian forests and the stairways of Valparaíso. Bunny-hop obstacles and line up your landings.",
+    "url": "https://downhill-world-mtb.rockyvine32768.chatgpt.site/",
+    "image": "https://gamehunt.lol/i/downhill-world.jpg",
+    "added": "2026-12-28",
+    "xbox": false,
+    "evidence": "Keyboard and touch controls documented. Gamepad support unverified. https://downhill-world-mtb.rockyvine32768.chatgpt.site/",
+    "inputs": [
+      "touch",
+      "keyboard"
+    ],
+    "inputEvidence": "https://downhill-world-mtb.rockyvine32768.chatgpt.site/_next/static/chunks/page-DSVYyKhC.js",
+    "source": "https://gamehunt.lol/g/downhill-world"
+  },
+  {
+    "id": "dagger-flight",
+    "title": "Dagger Flight",
+    "genre": "Simulation",
+    "description": "Fly a jet below 100 feet through a snowy fjord, thread two viaducts and pull up over the ridge. Learn the route with an instructor or chase a ranked time.",
+    "url": "https://daggerflight.live/play/",
+    "image": "https://gamehunt.lol/i/dagger-flight.jpg",
+    "added": "2026-12-28",
+    "xbox": true,
+    "evidence": "Xbox controls include left stick for flight, right stick for rudder and triggers for power. https://daggerflight.live/play/",
+    "inputs": [
+      "touch",
+      "mouse",
+      "keyboard"
+    ],
+    "inputEvidence": "https://daggerflight.live/play/",
+    "source": "https://gamehunt.lol/g/dagger-flight"
+  },
+  {
+    "id": "pickleball-allstars",
+    "title": "Pickleball Allstars",
+    "genre": "Sports",
+    "description": "Practice dinks and lobs against a bot, then take on online rivals in singles or doubles. Time your swing to sneak a shot around the net post.",
+    "url": "https://pickleballallstars.app/play",
+    "image": "https://pickleballallstars.app/media/park-doubles-hud.webp",
+    "added": "2026-12-28",
+    "xbox": true,
+    "evidence": "The developer confirms Xbox controller support in matches and menus. https://pickleballallstars.app/",
+    "inputs": [
+      "touch",
+      "keyboard"
+    ],
+    "inputEvidence": "https://foundplay.io/games/pickleball-allstars",
+    "source": "https://foundplay.io/games/pickleball-allstars"
   }
 ]
