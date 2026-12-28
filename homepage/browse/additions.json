@@ -465,5 +465,22 @@
     ],
     "inputEvidence": "https://github.com/flxrnc/the-floor-is-lava#controls",
     "source": "https://x.com/Jakeronthia_/status/2137226920899035526"
+  },
+  {
+    "id": "rapid-tide",
+    "title": "Rapid Tide",
+    "genre": "Racing",
+    "description": "Race six powerboats across four environments. Ride a rival’s wake to charge your boost, drift through turns and time your landings for extra speed.",
+    "url": "https://rapid-tide.vercel.app/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/rapid-tide.jpg",
+    "added": "2026-12-28",
+    "xbox": false,
+    "evidence": "Keyboard and touch controls documented. Controller gameplay not verified. https://rapid-tide.vercel.app/game.js",
+    "inputs": [
+      "touch",
+      "keyboard"
+    ],
+    "inputEvidence": "https://rapid-tide.vercel.app/",
+    "source": "https://x.com/CaffinatedAK/status/2137334612825436258"
   }
 ]
