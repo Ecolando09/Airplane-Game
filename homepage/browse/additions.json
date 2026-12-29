@@ -551,5 +551,56 @@
     ],
     "inputEvidence": "https://foundplay.io/games/pickleball-allstars",
     "source": "https://foundplay.io/games/pickleball-allstars"
+  },
+  {
+    "id": "tidehawk",
+    "title": "Tidehawk",
+    "genre": "Action",
+    "description": "Pilot a fighter, commandeer a tank or ride the train to higher ground as the tide swallows the islands. Practice offline or join an online battle.",
+    "url": "https://tidehawk.northengaminglabs.com/",
+    "image": "https://tidehawk.northengaminglabs.com/shots/fly.webp",
+    "added": "2026-12-29",
+    "xbox": true,
+    "evidence": "The developer confirms Xbox controls in combat, plus phone controls and keyboard and mouse. https://tidehawk.northengaminglabs.com/about",
+    "inputs": [
+      "touch",
+      "keyboard"
+    ],
+    "inputEvidence": "https://tidehawk.northengaminglabs.com/about",
+    "source": "https://gamehunt.lol/g/tidehawk-free-multiplayer-shooter-inspir-8c2d"
+  },
+  {
+    "id": "grand-prix-1989",
+    "title": "1989 Grand Prix",
+    "genre": "Racing",
+    "description": "Pick a top-down circuit and chase your best lap, race a full championship against AI drivers or build your own track.",
+    "url": "https://billysaas.com/games/1989-grand-prix/",
+    "image": "https://billysaas.com/assets/1989-grand-prix/gameplay.webp",
+    "added": "2026-12-29",
+    "xbox": true,
+    "evidence": "Default controls use steering axis 0, A to accelerate and B to brake. Touch driving controls are available. https://billysaas.com/games/1989-grand-prix/assets/index-L7uwbqAB.js",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://billysaas.com/games/1989-grand-prix/assets/index-L7uwbqAB.js",
+    "source": "https://billysaas.com/projects/"
+  },
+  {
+    "id": "isograv",
+    "title": "Isograv",
+    "genre": "Racing",
+    "description": "Steer a tiny anti-gravity racer over boost pads and airbrake through tight corners. Race solo, online or with up to four players in split screen.",
+    "url": "https://isograv.codingnoodles.com/",
+    "image": "https://gamehunt.lol/i/isograv.jpg",
+    "added": "2026-12-29",
+    "xbox": true,
+    "evidence": "In-game controls show left stick steering, right trigger throttle and left trigger airbrake. Press A to join a local race. https://isograv.codingnoodles.com/assets/main-CPSJVLAJ.js",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://isograv.codingnoodles.com/assets/main-CPSJVLAJ.js",
+    "source": "https://gamehunt.lol/g/isograv",
+    "localMode": "split",
+    "localEvidence": "https://isograv.codingnoodles.com/assets/main-CPSJVLAJ.js"
   }
 ]
