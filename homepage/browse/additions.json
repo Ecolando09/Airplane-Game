@@ -602,5 +602,48 @@
     "source": "https://gamehunt.lol/g/isograv",
     "localMode": "split",
     "localEvidence": "https://isograv.codingnoodles.com/assets/main-CPSJVLAJ.js"
+  },
+  {
+    "id": "immortal-ka",
+    "title": "Immortal Ka",
+    "genre": "Action",
+    "description": "Jump between temple ruins and strike enemies from above as Maibe fights through ancient Egypt. This unfinished browser prototype may crash.",
+    "url": "https://josyan.itch.io/immortal-ka",
+    "image": "https://img.itch.zone/aW1hZ2UvMTgwNTY5OS8xMDYwMzY5OS5wbmc=/original/mJ0LrS.png",
+    "added": "2026-12-30",
+    "xbox": true,
+    "evidence": "Developer controls list stick or D-pad movement, A to jump and X to attack. https://josyan.itch.io/immortal-ka",
+    "source": "https://josyan.itch.io/immortal-ka/devlog/1933596/html5-free-version"
+  },
+  {
+    "id": "parsec-chronicles-3d",
+    "title": "Parsec Chronicles 3D",
+    "genre": "Simulation",
+    "description": "Pick a starfighter and fly escort missions, scout hostile sectors or take command of a fleet. Switch to the cockpit for a close view of the fight.",
+    "url": "https://monav26.github.io/parsec-3d/",
+    "image": "https://monav26.github.io/parsec-3d/screenshots/combat.png",
+    "added": "2026-12-30",
+    "xbox": true,
+    "evidence": "The Xbox control guide lists left-stick steering and thrust, face buttons for weapons and targeting, and bumpers for weapon selection. https://monav26.github.io/parsec-3d/",
+    "source": "https://gamehunt.lol/g/parsec-chronicles-f7c6",
+    "inputs": [
+      "touch",
+      "keyboard"
+    ],
+    "inputEvidence": "https://github.com/monav26/parsec-3d#readme"
+  },
+  {
+    "id": "paddle-force",
+    "title": "Paddle Force",
+    "genre": "Arcade",
+    "description": "Challenge a friend on one screen. Each goal expands your half of the court. Knock power-ups into the opposing goal to take over the whole board.",
+    "url": "https://flobotron.itch.io/paddle-force",
+    "image": "https://img.itch.zone/aW1hZ2UvMjUxNjg2LzEyMzM5ODcuZ2lm/original/JuO3lE.gif",
+    "added": "2026-12-30",
+    "xbox": true,
+    "evidence": "The developer recommends two gamepads for simultaneous play on a shared court and lists support for any gamepad. https://flobotron.itch.io/paddle-force",
+    "source": "https://flobotron.itch.io/paddle-force",
+    "localMode": "shared",
+    "localEvidence": "https://flobotron.itch.io/paddle-force"
   }
 ]
