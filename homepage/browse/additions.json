@@ -645,5 +645,81 @@
     "source": "https://flobotron.itch.io/paddle-force",
     "localMode": "shared",
     "localEvidence": "https://flobotron.itch.io/paddle-force"
+  },
+  {
+    "id": "monkey-warp",
+    "title": "Monkey Warp",
+    "genre": "Puzzle",
+    "description": "Throw a boomerang banana and teleport to it mid-flight. Stun enemies, grab items and find a way home through each puzzle.",
+    "url": "https://pixwlk.itch.io/monkey-warp",
+    "image": "https://img.itch.zone/aW1hZ2UvODg1MDUvNDI1MjQ3LnBuZw==/original/X9trCB.png",
+    "added": "2026-12-31",
+    "xbox": true,
+    "evidence": "The creator lists Xbox support, D-pad movement, A to jump and B to throw or teleport. https://pixwlk.itch.io/monkey-warp",
+    "source": "https://pixwlk.itch.io/monkey-warp"
+  },
+  {
+    "id": "cherry-pass",
+    "title": "Cherry Pass (Kiraz Geçidi)",
+    "genre": "Racing",
+    "description": "Pick one of eight cars and link drifts down a mountain road in bloom. Change the weather and watch the replay to refine your line.",
+    "url": "https://kiraz-gecidi.vercel.app/",
+    "image": "https://gamehunt.lol/i/kiraz-gecidi.jpg",
+    "added": "2026-12-31",
+    "xbox": true,
+    "evidence": "Left stick steers, triggers accelerate and brake, A pulls the handbrake and X kicks the clutch. https://kiraz-gecidi.vercel.app/js/main.js",
+    "source": "https://gamehunt.lol/g/kiraz-gecidi",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://kiraz-gecidi.vercel.app/js/main.js"
+  },
+  {
+    "id": "freefall-nyc",
+    "title": "Freefall NYC",
+    "genre": "Sports",
+    "description": "Pilot a wingsuit between Manhattan skyscrapers. Race a timed route or explore the skyline before opening your parachute.",
+    "url": "https://freefall-nyc.jaydavis.chatgpt.site/",
+    "image": "https://gamehunt.lol/i/freefall-nyc.jpg",
+    "added": "2026-12-31",
+    "xbox": true,
+    "evidence": "Standard gamepad polling maps the sticks to flight and camera controls. https://freefall-nyc.jaydavis.chatgpt.site/game-FENNQM27.js",
+    "source": "https://gamehunt.lol/g/freefall-nyc",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://freefall-nyc.jaydavis.chatgpt.site/game-FENNQM27.js"
+  },
+  {
+    "id": "falling-lightblocks",
+    "title": "Falling Lightblocks",
+    "genre": "Puzzle",
+    "description": "Rotate falling pieces to clear rows, practice with missions or challenge a friend in split screen.",
+    "url": "https://mrstahlfelge.itch.io/lightblocks",
+    "image": "https://img.itch.zone/aW1hZ2UvMTQ3NDA1LzY3NTA1My5wbmc=/original/51oHUF.png",
+    "added": "2026-12-31",
+    "xbox": true,
+    "evidence": "Developer lists gamepad support and the browser build reads standard gamepad input. https://mrstahlfelge.itch.io/lightblocks",
+    "source": "https://mrstahlfelge.itch.io/lightblocks",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://mrstahlfelge.itch.io/lightblocks",
+    "localMode": "split",
+    "localEvidence": "https://html-classic.itch.zone/html/2917030/html/45452693DB872904115E15A7C0C7070B.cache.js"
+  },
+  {
+    "id": "my-rusty-submarine",
+    "title": "My Rusty Submarine",
+    "genre": "Arcade",
+    "description": "Keep a leaky submarine running with a friend. Split the work of shoveling coal, steering and patching leaks before the engine stalls.",
+    "url": "https://soerbgames.itch.io/my-rusty-submarine",
+    "image": "https://img.itch.zone/aW1hZ2UvNTYyMTQ3LzI5NTExMjAuZ2lm/original/qevfMZ.gif",
+    "added": "2026-12-31",
+    "xbox": true,
+    "evidence": "Developer confirms Xbox input and two-player couch co-op. Move with the stick, jump with A and interact with X. https://soerbgames.itch.io/my-rusty-submarine",
+    "source": "https://soerbgames.itch.io/my-rusty-submarine",
+    "localMode": "shared",
+    "localEvidence": "https://soerbgames.itch.io/my-rusty-submarine"
   }
 ]
