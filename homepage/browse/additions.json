@@ -721,5 +721,22 @@
     "source": "https://soerbgames.itch.io/my-rusty-submarine",
     "localMode": "shared",
     "localEvidence": "https://soerbgames.itch.io/my-rusty-submarine"
+  },
+  {
+    "id": "virtual-racers",
+    "title": "Virtual Racers",
+    "genre": "Racing",
+    "description": "Race from above on 21 tracks with up to 32 cars on the grid. Tune your suspension, design a livery or build and share your own circuit.",
+    "url": "https://virtualracers.fr/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/virtual-racers.jpg",
+    "added": "2026-12-31",
+    "xbox": true,
+    "evidence": "In-game controls recommend a gamepad. Steer with the left stick, use RT and LT for throttle and brake, and A for the handbrake. https://virtualracers.fr/",
+    "inputs": [
+      "touch",
+      "keyboard"
+    ],
+    "inputEvidence": "https://virtualracers.fr/",
+    "source": "https://x.com/VRacersoff/status/2138634808322596961"
   }
 ]
