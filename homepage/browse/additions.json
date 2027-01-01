@@ -754,5 +754,85 @@
     ],
     "inputEvidence": "https://sfracing.app/build/mod/input.js",
     "source": "https://sfracing.app/"
+  },
+  {
+    "id": "drive-slovenia",
+    "title": "Drive Slovenia",
+    "genre": "Racing",
+    "description": "Explore real Slovenian roads from Ljubljana to the Vršič Pass. Cruise in free roam or race through checkpoints in a time trial.",
+    "url": "https://driveslovenia.com/",
+    "image": "https://gamehunt.lol/i/drive-slovenia.jpg",
+    "added": "2027-01-01",
+    "xbox": false,
+    "evidence": "The game lists keyboard and phone controls. Gamepad support is unverified. https://driveslovenia.com/",
+    "source": "https://gamehunt.lol/g/drive-slovenia",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://driveslovenia.com/"
+  },
+  {
+    "id": "roofline-mx",
+    "title": "Roofline MX",
+    "genre": "Sports",
+    "description": "Swipe between lanes on a dirt bike above Brooklyn. Line up the lit gates and let the rider handle the tricks across seven rooftop jumps.",
+    "url": "https://roofline-mx.pages.dev/",
+    "image": "https://gamehunt.lol/i/roofline-mx.jpg",
+    "added": "2027-01-01",
+    "xbox": false,
+    "evidence": "Swipe or use A and D to change lanes. Gamepad support is unverified. https://roofline-mx.pages.dev/",
+    "source": "https://gamehunt.lol/g/roofline-mx",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://roofline-mx.pages.dev/"
+  },
+  {
+    "id": "zombotron-reboot",
+    "title": "Zombotron Re-Boot",
+    "genre": "Action",
+    "description": "Search an abandoned planet for survivors. Collect weapons and bring down parts of the scenery to crush robots and zombies.",
+    "url": "https://antkarlov.itch.io/zombotron-reboot",
+    "image": "https://img.itch.zone/aW1hZ2UvMTU5MzUxMS85MzE3NjQ1LnBuZw==/original/6Xsi73.png",
+    "added": "2027-01-01",
+    "xbox": true,
+    "evidence": "The developer recommends a gamepad and documents customizable gamepad, mouse and keyboard controls. https://antkarlov.itch.io/zombotron-reboot/devlog/715186/improved-controllers-support-zombotron-re-boot-v130",
+    "source": "https://antkarlov.itch.io/zombotron-reboot",
+    "inputs": [
+      "keyboard"
+    ],
+    "inputEvidence": "https://antkarlov.itch.io/zombotron-reboot/devlog/715186/improved-controllers-support-zombotron-re-boot-v130"
+  },
+  {
+    "id": "drone-brawl",
+    "title": "Drone Brawl",
+    "genre": "Action",
+    "description": "Pilot an armed drone through tight arenas in duels or team battles up to 3v3. Practice against bots or invite friends online. Desktop only.",
+    "url": "https://dronebrawl.nurasyrof.com/",
+    "image": "https://gamehunt.lol/i/drone-brawl.jpg",
+    "added": "2027-01-01",
+    "xbox": true,
+    "evidence": "The flight tutorial maps aim to the right stick and fire to the right trigger, with keyboard movement and mouse aiming as an alternative. https://dronebrawl.nurasyrof.com/assets/index-LZcUEaGB.js",
+    "source": "https://gamehunt.lol/g/drone-brawl",
+    "inputs": [
+      "keyboard"
+    ],
+    "inputEvidence": "https://dronebrawl.nurasyrof.com/assets/index-LZcUEaGB.js"
+  },
+  {
+    "id": "downrush",
+    "title": "Downrush",
+    "genre": "Sports",
+    "description": "Pick a ski line down the mountain, tuck for speed and time your landings. Race your best run and compare routes on the leaderboard.",
+    "url": "https://downrush.net/",
+    "image": "https://gamehunt.lol/i/downrush-5934.jpg",
+    "added": "2027-01-01",
+    "xbox": true,
+    "evidence": "The game lists trigger acceleration and braking, stick or D-pad steering and A to jump and land. https://downrush.net/",
+    "source": "https://gamehunt.lol/g/downrush-5934",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://downrush.net/"
   }
 ]
