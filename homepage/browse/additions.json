@@ -738,5 +738,21 @@
     ],
     "inputEvidence": "https://virtualracers.fr/",
     "source": "https://x.com/VRacersoff/status/2138634808322596961"
+  },
+  {
+    "id": "sf-racing",
+    "title": "SF Racing",
+    "genre": "Racing",
+    "description": "Race through San Francisco’s steep streets or cross the Golden Gate Bridge into the Marin Headlands in free roam. Requires a PC or Mac.",
+    "url": "https://sfracing.app/",
+    "image": "https://raw.githubusercontent.com/Ecolando09/Airplane-Game/codex/browse-games/homepage/browse/sf-racing.webp",
+    "added": "2027-01-01",
+    "xbox": true,
+    "evidence": "Driving input supports standard browser gamepads, including steering, throttle and braking. https://sfracing.app/build/mod/input.js",
+    "inputs": [
+      "keyboard"
+    ],
+    "inputEvidence": "https://sfracing.app/build/mod/input.js",
+    "source": "https://sfracing.app/"
   }
 ]
