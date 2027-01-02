@@ -834,5 +834,79 @@
       "touch"
     ],
     "inputEvidence": "https://downrush.net/"
+  },
+  {
+    "id": "blue-velocity",
+    "title": "Blue Velocity",
+    "genre": "Racing",
+    "description": "Ride a jet ski between 13 islands, chase time trial records or take on storm waves in free ride.",
+    "url": "https://bluevelocity.vercel.app/",
+    "image": "https://gamehunt.lol/i/blue-velocity.jpg",
+    "added": "2027-01-02",
+    "xbox": false,
+    "evidence": "The game has keyboard steering and on-screen controls. Gamepad support is unverified. https://bluevelocity.vercel.app/",
+    "source": "https://gamehunt.lol/g/blue-velocity",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://bluevelocity.vercel.app/assets/index-DYGN_GAH.js"
+  },
+  {
+    "id": "wrestle-jump-2",
+    "title": "Wrestle Jump 2",
+    "genre": "Sports",
+    "description": "Time a one-button jump to flip your opponent onto their head. First to five wins. Play a duel or team up for two-on-two wrestling.",
+    "url": "https://ottoojala.itch.io/wrestle-jump-2",
+    "image": "https://img.itch.zone/aW1hZ2UvMjMxMDM4NC8xMzY5MDg1OS5wbmc=/original/uZFOwj.png",
+    "added": "2027-01-02",
+    "xbox": false,
+    "evidence": "The developer lists keyboard controls for both sides. Gamepad support is unverified. https://ottoojala.itch.io/wrestle-jump-2",
+    "source": "https://ottoojala.itch.io/wrestle-jump-2",
+    "localMode": "shared",
+    "localEvidence": "https://ottoojala.itch.io/wrestle-jump-2"
+  },
+  {
+    "id": "pikwip",
+    "title": "Pikwip",
+    "genre": "Puzzle",
+    "description": "Climb a snowy mountain as two climbers tied together. Share a keyboard with a friend or control both climbers yourself.",
+    "url": "https://cookiecrayon.itch.io/pikwip",
+    "image": "https://img.itch.zone/aW1hZ2UvNjEzMTIxLzEwNDQyNzk0LnBuZw==/original/HFOq2r.png",
+    "added": "2027-01-02",
+    "xbox": false,
+    "evidence": "The developer lists WASD and arrow keys for shared-screen play. Gamepad support is unverified. https://cookiecrayon.itch.io/pikwip",
+    "source": "https://cookiecrayon.itch.io/pikwip",
+    "localMode": "shared",
+    "localEvidence": "https://cookiecrayon.itch.io/pikwip"
+  },
+  {
+    "id": "ruins-of-mitriom",
+    "title": "Ruins of Mitriom",
+    "genre": "Action",
+    "description": "Explore ancient ruins with up to four local players. Gather crystals and decide how much power to spend on your abilities and the caravan cannon.",
+    "url": "https://pixel-boy.itch.io/ruins-of-mitriom",
+    "image": "https://img.itch.zone/aW1hZ2UvMTI4ODEwMS83NTk0ODAwLnBuZw==/original/qsBRFw.png",
+    "added": "2027-01-02",
+    "xbox": true,
+    "evidence": "The developer lists gamepad support and illustrates stick movement, actions and upgrades. https://pixel-boy.itch.io/ruins-of-mitriom",
+    "source": "https://pixel-boy.itch.io/ruins-of-mitriom"
+  },
+  {
+    "id": "padmaniax",
+    "title": "PadManiaX",
+    "genre": "Arcade",
+    "description": "Hit the arrows in rhythm to keep your streak alive. Challenge a friend on the same chart in two-player split screen.",
+    "url": "https://retora.itch.io/padmaniacs",
+    "image": "https://img.itch.zone/aW1hZ2UvMzk4OTgwNS8yODAzNjc2OS5wbmc=/original/5D0DDK.png",
+    "added": "2027-01-02",
+    "xbox": true,
+    "evidence": "The creator documents rebindable controls, gamepad and touch support, and two-player split screen. https://retora.itch.io/padmaniacs",
+    "source": "https://retora.itch.io/padmaniacs",
+    "inputs": [
+      "touch"
+    ],
+    "inputEvidence": "https://retora.itch.io/padmaniacs",
+    "localMode": "split",
+    "localEvidence": "https://retora.itch.io/padmaniacs"
   }
 ]
